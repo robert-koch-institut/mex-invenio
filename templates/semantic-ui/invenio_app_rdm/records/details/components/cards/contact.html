@@ -1,3 +1,4 @@
+{% from "invenio_app_rdm/records/macros/mex_detail.html" import smart_translate %}
 {% set card_name = "contact" -%}
 {% set card = config.UI_SETTINGS.resource.side_bar[card_name] %}
 {% set ns = namespace(prop_exist=false) %}
@@ -84,18 +85,22 @@
                                 <button
                                     type="button"
                                     class="ui button link-like"
+                                    data-show-less="{{ _('Show less') }} ▴"
+                                    data-show-all="{{ _('Show all') }} ({{ total }}) ▾"
                                     onclick="
                                         const hidden = this.previousElementSibling;
                                         const isHidden = hidden.style.display === 'none';
                                         hidden.style.display = isHidden ? 'block' : 'none';
-                                        this.textContent = isHidden ? '{{_("Show less")}} &#x25B4;' : '{{_("Show all")}} ({{ total }}) &#x25BE;';
+                                        this.textContent = isHidden
+                                            ? this.dataset.showLess
+                                            : this.dataset.showAll;
                                     "
                                 >
-                            {{_("Show all")}} ({{ total }}) &#x25BE;
+                                    {{ _('Show all') }} ({{ total }}) ▾
                                 </button>
                             {% endif %}
                         {% else %}
-                            <i class="muted">{{ smart_translate(recource_type, "noValueProvided") }}</i>
+                            <i class="muted">{{ smart_translate(resource_type, "noValueProvided") }}</i>
                         {% endif %}
                         </div>
                     </div>
