@@ -20,6 +20,7 @@ from invenio_pidstore.errors import (
 )
 from invenio_rdm_records.proxies import current_rdm_records_service
 
+from mex_invenio.record.display_data import MexDisplayData
 from mex_invenio.record.record import MexRecord
 from mex_invenio.scripts.downloadable_files import list_downloadable_files
 from mex_invenio.services.search import MexSearchOptions
@@ -107,6 +108,21 @@ def create_blueprint(app):
         "/<any(en, de):lang>",
         view_func=legacy_language_url_redirect,
         strict_slashes=False,
+    )
+
+    return blueprint
+
+
+# Add API only endpoint?
+def create_api_blueprint(_app):
+    blueprint = Blueprint(
+        "mex_invenio_api",
+        __name__,
+    )
+
+    blueprint.add_url_rule(
+        "/records/<record_id>/display_data",
+        view_func=MexDisplayData.as_view("mex_display_data"),
     )
 
     return blueprint
