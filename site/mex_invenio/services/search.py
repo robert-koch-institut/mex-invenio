@@ -100,7 +100,9 @@ class MexDumper(SearchDumper):
         # log.append(json.dumps(record.get("custom_fields", {})))
         # log.append(json.dumps(dump_data.get("custom_fields", {})))
 
-        # Generate linked records data and add to display_data -- This uses the new display_data resolver
+        # Generate linked records data and add to display_data --
+        #   This uses the new display_data resolver
+        # TODO we could turn this off to stop indexing display_data entirely
         dump_data["display_data"] = self.display_data_resolver.resolve(record)
 
         self._belongs_to(record, dump_data, log)

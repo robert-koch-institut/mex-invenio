@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from sqlalchemy import and_
 
 if TYPE_CHECKING:
+    from flask_sqlalchemy.pagination import Pagination
     from invenio_rdm_records.records.models import RDMRecordMetadata
 
 
@@ -88,7 +91,7 @@ class MexRecordLookup:
             and_(state.parent_id == model.parent_id, state.latest_id == model.id),
         )
 
-    def records_by_custom_field(self, source, name, value):
+    def _query_records_by_custom_field(self, source, name, value):
         # PERFORMANCE FIX: Use @> (contains) operator instead of ? (key exists) operator
         # The @> operator uses the GIN index on custom_fields, providing ~4000x speedup
 
@@ -123,4 +126,29 @@ class MexRecordLookup:
                 )
             )
 
-        return db_query.all()
+        return db_query
+
+    # Split out record getter to call to query with .all()
+    def records_by_custom_field(self, source, name, value):
+        return self._query_records_by_custom_field(source, name, value).all()
+
+    # And a paged response
+    def paginated_records_by_custom_field(
+        self,
+        source,
+        name,
+        value,
+        *,
+        page=1,
+        size=20,
+    ) -> Pagination:
+        return (
+            self._query_records_by_custom_field(source, name, value)
+            .order_by(source.model_cls.id)
+            .paginate(
+                page=page,
+                per_page=size,
+                max_per_page=100,
+                error_out=False,
+            )
+        )
