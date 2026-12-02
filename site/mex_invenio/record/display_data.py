@@ -5,15 +5,11 @@ from invenio_rdm_records.proxies import current_rdm_records_service
 from mex_invenio.services.display_data import DisplayDataResolver
 
 
+# API only endpoint class
 class MexDisplayData(MethodView):
     def get(self, record_id):
-        record_item = current_rdm_records_service.read(
-            g.identity,
-            record_id,
-        )
+        record_item = current_rdm_records_service.read(g.identity, record_id)
 
-        record = record_item._record
+        resolver = DisplayDataResolver()
 
-        display_data_resolver = DisplayDataResolver()
-        data = display_data_resolver.resolve(record)
-        return jsonify(data)
+        return jsonify(resolver.resolve_forward(record_item._record))

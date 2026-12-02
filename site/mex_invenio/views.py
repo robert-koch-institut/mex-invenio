@@ -20,6 +20,7 @@ from invenio_pidstore.errors import (
 )
 from invenio_rdm_records.proxies import current_rdm_records_service
 
+from mex_invenio.record.backwards_display_data import MexBackwardsDisplayData
 from mex_invenio.record.display_data import MexDisplayData
 from mex_invenio.record.record import MexRecord
 from mex_invenio.scripts.downloadable_files import list_downloadable_files
@@ -123,6 +124,11 @@ def create_api_blueprint(_app):
     blueprint.add_url_rule(
         "/records/<record_id>/display_data",
         view_func=MexDisplayData.as_view("mex_display_data"),
+    )
+
+    blueprint.add_url_rule(
+        "/records/<record_id>/display_data/backwards/<field>",
+        view_func=MexBackwardsDisplayData.as_view("mex_backwards_display_data"),
     )
 
     return blueprint
