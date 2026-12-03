@@ -2167,7 +2167,7 @@ mex.renderers.CompactSelectedRecords = class extends mex.renderers.SelectedRecor
             );
 
             let lang = mex.state.lang;
-            let vgField = lang === "en" ? mex.constants.VARIABLE_GROUPS_EN : mex.constants.VARIABLE_GROUPS_EN;
+            let vgField = lang === "en" ? mex.constants.VARIABLE_GROUPS_EN : mex.constants.VARIABLE_GROUPS_DE;
             let vgs = edges.util.pathValue(vgField, record, []);
 
             let vgFrag = "";
