@@ -146,8 +146,8 @@ def get_model_metadata_files(contents):
 def sync_downloadable_files(s3_client, s3_bucket, contents, model_version) -> bool:
     """Mirror the bucket's 'downloadable files-<model_version>/' prefix onto disk.
 
-    Downloads every file under that prefix (CSVs and their per-file
-    metadata_*.json) into a tmp directory, then atomically swaps it into
+    Downloads every file under that prefix (CSVs and the datapackage.json
+    describing them) into a tmp directory, then atomically swaps it into
     place so nginx and the /downloads page never see a half-written set.
     The outcome is recorded in the "downloadable_files" section of
     .import_state, which has its own status so a failed download never
