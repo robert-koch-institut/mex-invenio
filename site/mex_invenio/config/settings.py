@@ -608,7 +608,7 @@ UI_SETTINGS = {
             "variables": {
                 "title": _("Variables"),
                 "icon": "variables.svg",
-                "template": "variables.html",
+                "template": "react-variables.html",
                 "properties": [
                     {"field": "mex:usedIn", "is_backwards_linked": True},
                 ],
