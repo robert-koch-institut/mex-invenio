@@ -324,6 +324,11 @@ code {
     flex-wrap: wrap;
     gap: 1.4rem;
 
+    // TODO Temporary: React card mount points should not affect layout.
+    > [data-mex-card] {
+        display: contents;
+    }
+
     &.vertical, &.forced-vertical {
         .card {
             flex: 0 0 100%;

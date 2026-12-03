@@ -374,6 +374,7 @@ UI_SETTINGS = {
             "creators": {
                 "title": _("Creators & Contributors"),
                 "icon": "creators.svg",
+                "template": "react-generic-card.html",  # TODO: This is proof of concept that we can render a generic card in React as well.
                 "properties": [
                     {"field": "mex:creator", "label": _("creator.singular")},
                     {"field": "mex:unitInCharge", "label": _("unitInCharge.singular")},
