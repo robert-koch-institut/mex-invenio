@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
 import { Button } from 'semantic-ui-react';
+import { getDisplayTitle } from "../cards";
 
+
+// TODO I've tweaked this but it makes several assumptions about calling code which is not ideal for composable components.
 const DisplayValues = ({
   values,
 }) => {
+  // We need to ensure this check happens BEFORE we attempt to access values as an array
+  if (!Array.isArray(values)) {
+    values = [values]
+  }
+
   const maxVisible = 3;
   const total = values.length;
   const visible = values.slice(0, maxVisible);
   const hidden = values.slice(maxVisible);
   const [showAll, setShowAll] = useState(false);
-  if (!Array.isArray(values)) {
-    values = [values]
-  }
 
   return (
     <div className="card-prop-value"
@@ -51,7 +56,7 @@ const DisplayValues = ({
   );
 };
 
-const DisplayValue = ({ v }) => {
+const DisplayValue = ({ v, language = "en" }) => {
   const supportRecordHandler = (mex_id, combined_title) => {
     window.dispatchEvent(
       new CustomEvent("supportRecord:update", {
@@ -60,19 +65,8 @@ const DisplayValue = ({ v }) => {
     );
   };
 
-  const combineTitles = (items) => items.map(d => d.value).join(', ');
-
-  const lang = "en";
-  const dd = v.display_data || [];
-  const correctLang = dd.filter(d => d.language === lang);
-  const emptyLang = dd.filter(d => d.language === '');
-
-  const selected =
-    correctLang.length > 0
-      ? [...correctLang, ...emptyLang]
-      : dd;
-
-  const combinedTitle = combineTitles(selected);
+  // This used to hardcode to en anyway... we can probably make sure these change
+  const combinedTitle = getDisplayTitle(v.display_data, language);
 
   // ─────────────────────────
   // Simple external link
