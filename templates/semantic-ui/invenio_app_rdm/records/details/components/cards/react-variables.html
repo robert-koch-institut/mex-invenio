@@ -2,9 +2,13 @@
 {% set card = config.UI_SETTINGS.resource[column].variables %}
 
 {% set props = {
+    "field": card.properties[0].field,
+    "iconSrc": url_for('static', filename='icons/' ~ card.icon),
+    "language": current_i18n.language | string,
+    "pageSize": config.get("VALUES_DISPLAYED_DEFAULT", 3),
     "renderer": "variables",
     "recordId": record.id,
-    "title": _(card.title) | string
+    "title": _(card.title) | string,
 } %}
 
 <div
