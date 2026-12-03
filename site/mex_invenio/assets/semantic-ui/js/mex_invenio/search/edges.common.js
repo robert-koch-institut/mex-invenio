@@ -5317,7 +5317,7 @@ mex.renderers.VariablesResults = class extends edges.Renderer {
         let detailFrag = i18n.t("No additional details");
         if (desc || codingFrag || groupFrag || dataType) {
             detailFrag = `
-                    ${desc && `<div class="${expandedRowClass}--details ${expandedRowClass}--desc">${desc}</p>`}
+                    ${desc && `<div class="${expandedRowClass}--details ${expandedRowClass}--desc">${desc}</div>`}
                     ${resourceFrag && `<div class="${expandedRowClass}--details ${expandedRowClass}--resource"><span class="attribute-label">${i18n.t("Data Source")}</span>:${resourceFrag}</div>`}
                     ${groupFrag && `<div class="${expandedRowClass}--details ${expandedRowClass}--group"><span class="attribute-label">${i18n.t("Variable Group")}:</span> ${groupFrag}</div>`}
                     ${dataType && `<div class="${expandedRowClass}--details ${expandedRowClass}--datatype"><span class="attribute-label">${i18n.t("Data type")}:</span> ${dataType}</div>`}
