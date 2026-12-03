@@ -1,0 +1,14 @@
+{# Keeping this as _lightweight_ as possible so that we can generalise later if we want #}
+{% set card = config.UI_SETTINGS.resource[column].variables %}
+
+{% set props = {
+    "renderer": "variables",
+    "recordId": record.id,
+    "title": _(card.title) | string
+} %}
+
+<div
+    id="mex-card-{{ card_name }}"
+    data-mex-card
+    data-props='{{ props | tojson }}'
+></div>

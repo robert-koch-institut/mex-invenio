@@ -1,5 +1,5 @@
 import React from "react";
-import { useData } from "./useData";
+import { useData } from "./api";
 import { DisplayValues } from "./includes/DisplayValue";
 import { Table, Header } from 'semantic-ui-react';
 import { useTranslation } from 'react-i18next';

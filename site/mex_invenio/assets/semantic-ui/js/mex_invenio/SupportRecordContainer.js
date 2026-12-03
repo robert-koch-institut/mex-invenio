@@ -3,9 +3,16 @@ import ReactDOM from "react-dom";
 import { SupportRecordData } from "./SupportRecordData";
 import I18nWrapper from './I18nWrapper';
 
+// FIXME we are mounting the cards here TEMPORARILY
+import { mountCards } from "./cards/mountCards";
+
+
 console.log("APP ENTRY LOADED");
 
 const SupportRecordRoot = () => {
+  // FIXME we are mounting the cards here TEMPORARILY
+  mountCards();
+
   const initialId =
     document.getElementById("support-record")?.dataset.recordId || null;
 
