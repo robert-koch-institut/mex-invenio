@@ -1,18 +1,18 @@
-{# Keeping this as _lightweight_ as possible so that we can generalise later if we want #}
+{% extends "invenio_app_rdm/records/details/components/cards/react_card.html" %}
+
+{# Keeping this lightweight so we can generalise later. #}
+
 {% set card = config.UI_SETTINGS.resource[column].variables %}
 
 {% set props = {
+    "emptyLabel": _("NoVariablesAssociatedWithThisDataset") | string,
+    "exploreLabel": _("exploreVariables") | string,
     "field": card.properties[0].field,
     "iconSrc": url_for('static', filename='icons/' ~ card.icon),
     "language": current_i18n.language | string,
+    "mexId": record.custom_fields["mex:identifier"],
     "pageSize": config.get("VALUES_DISPLAYED_DEFAULT", 3),
     "renderer": "variables",
     "recordId": record.id,
     "title": _(card.title) | string,
 } %}
-
-<div
-    id="mex-card-{{ card_name }}"
-    data-mex-card
-    data-props='{{ props | tojson }}'
-></div>
