@@ -301,6 +301,21 @@ mex.getAllLangVals = function (path, res) {
     return selected;
 };
 
+/**
+ * Returns the title of a linked record (an entry of display_data.linked_records) in
+ * the user's selected language, or in all its languages if that one is missing
+ *
+ * @param linkedRecord
+ * @returns {string}
+ */
+mex.getLinkedRecordTitle = function (linkedRecord) {
+    const values = linkedRecord.display_value || [];
+    const correctLang = values.filter((v) => v.language === mex.state.lang);
+    const emptyLang = values.filter((v) => v.language === "");
+    const selected = correctLang.length > 0 ? [...correctLang, ...emptyLang] : values;
+    return selected.map((v) => v.value).join(", ");
+};
+
 mex.rankedByLang = function (path, res) {
     let fields = edges.util.pathValue(path, res, []);
     let preferred = [];
@@ -2401,7 +2416,7 @@ mex.renderers.CompactSelectedRecords = class extends mex.renderers.SelectedRecor
             );
 
             let lang = mex.state.lang;
-            let vgField = lang === "en" ? mex.constants.VARIABLE_GROUPS_EN : mex.constants.VARIABLE_GROUPS_EN;
+            let vgField = lang === "en" ? mex.constants.VARIABLE_GROUPS_EN : mex.constants.VARIABLE_GROUPS_DE;
             let vgs = edges.util.pathValue(vgField, record, []);
 
             let vgFrag = "";
@@ -5654,21 +5669,7 @@ mex.renderers.VariablesResults = class extends edges.Renderer {
             );
         }
 
-        const getTitle = (v, resultHighlights) => {
-            let langPrefix = mex.state.lang;
-            const combineTitles = (items) => items.map(d => d.value).join(', ');
-
-            const dd = v.display_value || [];
-            const correctLang = dd.filter(d => d.language === langPrefix);
-            const emptyLang = dd.filter(d => d.language === '');
-
-            const selected =
-                correctLang.length > 0
-                    ? [...correctLang, ...emptyLang]
-                    : dd;
-
-            return combineTitles(selected);
-        }
+        const getTitle = mex.getLinkedRecordTitle;
 
         let resultHighlights = highlights && res.uuid in highlights ? highlights[res.uuid] : {};
         let resources = edges.util.pathValue(edges.mex.constants.USED_IN_DISPLAY, res, []);
@@ -5745,7 +5746,7 @@ mex.renderers.VariablesResults = class extends edges.Renderer {
         let detailFrag = i18n.t("No additional details");
         if (desc || codingFrag || groupFrag || dataType) {
             detailFrag = `
-                    ${desc && `<div class="${expandedRowClass}--details ${expandedRowClass}--desc">${desc}</p>`}
+                    ${desc && `<div class="${expandedRowClass}--details ${expandedRowClass}--desc">${desc}</div>`}
                     ${resourceFrag && `<div class="${expandedRowClass}--details ${expandedRowClass}--resource"><span class="attribute-label">${i18n.t("Data Source")}</span>:${resourceFrag}</div>`}
                     ${groupFrag && `<div class="${expandedRowClass}--details ${expandedRowClass}--group"><span class="attribute-label">${i18n.t("Variable Group")}:</span> ${groupFrag}</div>`}
                     ${dataType && `<div class="${expandedRowClass}--details ${expandedRowClass}--datatype"><span class="attribute-label">${i18n.t("Data type")}:</span> ${dataType}</div>`}
@@ -6105,13 +6106,19 @@ mex.renderers.GlobalResults = class extends edges.Renderer {
             []
         );
 
-        let groups = edges.util.pathValue(mex.constants.BELONGS_TO_LABEL, res, []);
+        // BELONGS_TO_LABEL has an entry per language of each group, so it can't be used to
+        // count the groups, but it is empty if none of the groups could be found.
+        let groupLabels = edges.util.pathValue(mex.constants.BELONGS_TO_LABEL, res, []);
+        let groups = edges.util.pathValue(mex.constants.BELONGS_TO_DISPLAY, res, []);
         let groupFrag = "";
-        if (groups.length > 1) {
-            groupFrag = `<div class="groups-list"><span class="label">${i18n.t("belongsTo")}:
+        if (groupLabels.length > 0 && groups.length > 0) {
+            const groupLabel = groups.length === 1
+                ? i18n.t("belongsTo.singular_variable")
+                : i18n.t("belongsTo.singular_variable_plural");
+            groupFrag = `<div class="groups-list"><span class="label">${groupLabel}:</span>
                 <span>` +
-                groups.map((g) => edges.util.escapeHtml(g)).join(", ") +
-                `</span>`;
+                groups.map((g) => edges.util.escapeHtml(mex.getLinkedRecordTitle(g))).join(", ") +
+                `</span></div>`;
         }
 
         let dataType = edges.util.escapeHtml(
