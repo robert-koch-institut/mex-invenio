@@ -1,5 +1,6 @@
 export * from './CardContainer';
 export * from './CardRenderer';
+export * from './CardPlaceholder';
 
 export * from './displayUtils'
 export * from './mountCards';

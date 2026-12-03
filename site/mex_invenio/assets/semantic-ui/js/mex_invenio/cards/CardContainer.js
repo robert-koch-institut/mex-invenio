@@ -1,24 +1,31 @@
 import React, { useCallback } from "react";
+import { CardPlaceholder } from "./CardPlaceholder";
 
 export const CardContainer = ({
   children,
+  empty, // Pass node directly IF empty, otherwise undefined... bit crude but it'll do.
   error,
   iconSrc,
   loading = false,
   title,
 }) => {
+  console.log("EMPTY: %o", empty)
   // Handle error and loading in central place
   const renderCardContent = useCallback(() => {
     if (loading) {
-      return <p>Loading...</p> // TODO Translate this
+      return <CardPlaceholder /> // TODO we might want to override this?
     }
 
     if (error) {
       return <p>{String(error)}</p>
     }
 
+    if (empty !== undefined) {
+      return empty
+    }
+
     return children
-  }, [children, error, loading]);
+  }, [children, empty, error, loading]);
 
   return (
     <div className="card">
