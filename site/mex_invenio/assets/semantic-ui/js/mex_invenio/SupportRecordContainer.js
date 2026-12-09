@@ -4,7 +4,7 @@ import { SupportRecordData } from "./SupportRecordData";
 import I18nWrapper from './I18nWrapper';
 
 // FIXME we are mounting the cards here TEMPORARILY
-import { mountCards } from "./cards/mountCards";
+import { mountCards } from "./cards";
 
 
 console.log("APP ENTRY LOADED");

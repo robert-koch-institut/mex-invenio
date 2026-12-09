@@ -2,7 +2,7 @@ import React from "react";
 import { CardContainer } from "../CardComponents/CardContainer";
 import { CardProperty } from "../CardComponents/CardProperty";
 
-import { DisplayValues } from "../../includes/DisplayValue";
+import { DisplayValues } from "../CardComponents/DisplayValue";
 import { useForwardLinkedRecords } from "../../api";
 import { normaliseLinkedRecords } from "../displayUtils";
 
