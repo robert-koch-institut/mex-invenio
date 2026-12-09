@@ -3,7 +3,7 @@
 import React from "react";
 import ReactDOM from "react-dom";
 
-import { CardRenderer } from "./CardRenderer";
+import { CardRenderer } from "./Renderers";
 
 export const mountCards = () => {
     document.querySelectorAll("[data-mex-card]").forEach(element => {
