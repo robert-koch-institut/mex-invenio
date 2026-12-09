@@ -3,7 +3,6 @@ import React from "react";
 import { VariablesCard } from "./VariablesCard";
 import { GenericCard } from "./GenericCard";
 
-// TODO add fallback renderer and other specific renderers
 const renderers = {
     variables: VariablesCard,
     generic: GenericCard
