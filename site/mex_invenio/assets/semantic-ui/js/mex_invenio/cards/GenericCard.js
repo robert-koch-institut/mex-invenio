@@ -6,27 +6,46 @@ import { CardProperty } from "./CardProperty";
 import { DisplayValues } from "../includes/DisplayValue";
 
 export const GenericCard = ({
+  displayMode,
   emptyLabel,
+  error,
   iconSrc,
   language,
+  loading,
   pageSize,
   properties,
   title,
   values,
 }) => {
+  const visibleProperties = properties.filter(({ field }) => {
+    const populated = Boolean(values[field]?.length);
+
+    switch (displayMode) {
+      case "populated":
+        return populated;
+      case "missing":
+        return !populated;
+      default:
+        return true;
+    }
+  });
+
   return (
     <CardContainer
+      error={error}
       iconSrc={iconSrc}
+      loading={loading}
       title={title}
     >
-      {properties.map(({ field, label }) => {
+      {visibleProperties.map(({ field, label }) => {
         const items = values[field] ?? [];
 
         return (
           <CardProperty
             key={field}
             label={label}
-            missing={!items.length}
+            // Only deal with missing when not using displayMode
+            missing={!items.length && displayMode === undefined}
           >
             {items.length ? (
               <DisplayValues
