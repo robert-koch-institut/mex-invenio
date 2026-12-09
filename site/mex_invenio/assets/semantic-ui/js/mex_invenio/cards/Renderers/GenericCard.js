@@ -1,34 +1,27 @@
 import React from "react";
-import { CardContainer } from "./CardContainer";
-import { CardProperty } from "./CardProperty";
+import { CardContainer } from "../CardComponents/CardContainer";
+import { CardProperty } from "../CardComponents/CardProperty";
 
-// TODO probably move these all into cards directory
-import { DisplayValues } from "../includes/DisplayValue";
+import { DisplayValues } from "../../includes/DisplayValue";
+import { useForwardLinkedRecords } from "../../api";
+import { normaliseLinkedRecords } from "../displayUtils";
 
 export const GenericCard = ({
-  displayMode,
   emptyLabel,
-  error,
   iconSrc,
   language,
-  loading,
   pageSize,
   properties,
+  recordId,
   title,
   values,
 }) => {
-  const visibleProperties = properties.filter(({ field }) => {
-    const populated = Boolean(values[field]?.length);
+  const { data, loading, error } = useForwardLinkedRecords(recordId);
 
-    switch (displayMode) {
-      case "populated":
-        return populated;
-      case "missing":
-        return !populated;
-      default:
-        return true;
-    }
-  });
+  const normalisedValues = {
+    ...values,
+    ...normaliseLinkedRecords(data?.linked_records),
+  }
 
   return (
     <CardContainer
@@ -37,15 +30,14 @@ export const GenericCard = ({
       loading={loading}
       title={title}
     >
-      {visibleProperties.map(({ field, label }) => {
-        const items = values[field] ?? [];
+      {properties.map(({ field, label }) => {
+        const items = normalisedValues[field] ?? [];
 
         return (
           <CardProperty
             key={field}
             label={label}
-            // Only deal with missing when not using displayMode
-            missing={!items.length && displayMode === undefined}
+            missing={!items.length}
           >
             {items.length ? (
               <DisplayValues

@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
-import { CardContainer } from "./CardContainer";
-import { useBackwardsLinkedRecords } from "../api";
-import { getDisplayTitle } from "./displayUtils";
+import { CardContainer } from "../CardComponents/CardContainer";
+import { useBackwardsLinkedRecords } from "../../api";
+import { getDisplayTitle } from "../displayUtils";
 
 // TODO in theory the idea of a CardRenderer with "explore" leading to a search page isn't specific to variables... we could generalise this. That way the renderer TYPE is easy to configure, and we could hand this to another institution almost exactly the same, still allowing for fully custom card renderers. (Might need some sort of loader config)
 export const VariablesCard = ({

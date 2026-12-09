@@ -1,7 +1,6 @@
 import React, {useEffect} from 'react';
 import { Modal, Button } from 'semantic-ui-react';
 import { Record } from './Record';
-import CloseIcon from "./includes/Close";
 
 export const SupportRecordData = ({
     mexId,
@@ -30,7 +29,15 @@ export const SupportRecordData = ({
             onClose={closeModalFn}
         >
             <div className="custom-modal-header">
-                <CloseIcon closeModalFn={closeModalFn} />
+                {/*<CloseIcon closeModalFn={closeModalFn} />*/}
+                <Button
+                  aria-label="Close record"
+                  className="ui icon button button--close"
+                  icon
+                  onClick={closeModalFn}
+                >
+                    <i className="close icon icon" />
+                </Button>
 
                 {previousTitle && (
                 <Button
