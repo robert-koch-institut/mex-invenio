@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from 'semantic-ui-react';
-import { getDisplayTitle } from "../cards";
+import { getDisplayTitle } from "../displayUtils"; // TODO potentially prefer a "./utils"
 
 
 // TODO I've tweaked this but it makes several assumptions about calling code which is not ideal for composable components.
