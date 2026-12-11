@@ -218,7 +218,15 @@ hl.extractHighlights = function (results) {
         for (let field of Object.keys(hit.highlight)) {
             let hlField = new hl.HighlightField(field);
             recordHighlights.add(hlField);
-            hlField.detected = hit.highlight[field];
+
+            // devious algorithm, go through the array and filter out all values whose first index isn't the current index
+            // (i.e. keep the first instance, filter out all the others)
+            // note that we do this because multi-value fields with the same value for multiple
+            // languages cause significant confusion in the UI
+            // There's a potential side-effect here which is that if the same value appears
+            // multiple times in a single value field, only the first instance will be highlighted. This is a known limitation.
+            const deduped = hit.highlight[field].filter((v, i, arr) => arr.indexOf(v) === i);
+            hlField.detected = deduped;
 
             let originals = [];
             let rendered = [];
@@ -229,7 +237,11 @@ hl.extractHighlights = function (results) {
             hlField.originals = originals;
             hlField.rendered = rendered;
 
-            hlField.fieldValues = hl.locateHighlightFieldOptions(field, hit._source);
+            // deduplicated in the same way as above, so duplicate values aren't matched
+            // multiple times by the deduplicated highlights
+            let fieldOptions = hl.locateHighlightFieldOptions(field, hit._source);
+            const foDeduped = fieldOptions.filter((v, i, arr) => arr.indexOf(v) === i);
+            hlField.fieldValues = foDeduped;
 
             for (let fieldValue of hlField.fieldValues) {
                 for (let original of hlField.originals) {

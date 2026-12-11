@@ -398,7 +398,7 @@ class BoostingParamsInterpreter(ParamInterpreter):
         "custom_fields.mex:abstract.value",
         "custom_fields.mex:shortName.value",
         "custom_fields.mex:documentation.title",
-        "custom_fields.mex:alternativeTitle.value",
+        ALT_TITLE,
         "custom_fields.mex:label.value",
         "custom_fields.mex:valueSet",
         "custom_fields.mex:dataType",

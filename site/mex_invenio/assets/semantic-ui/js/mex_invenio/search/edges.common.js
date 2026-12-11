@@ -4299,8 +4299,7 @@ mex.renderers.ResourcesResults = class extends edges.Renderer {
         function description(desc) {
             if (desc) {
                 return `<p class="description">
-                    ${desc.slice(0, 300)}
-                    ${desc.length > 300 ? "..." : ""}
+                    ${desc}
                 </p>`
             }
             return "";
