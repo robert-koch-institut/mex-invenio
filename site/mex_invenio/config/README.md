@@ -6,7 +6,7 @@ This document describes the configuration constants used for defining entity dis
 
 | Constant                           |	Type	        | Purpose
 |------------------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------
-|`UI_SETTINGS`                       |	dict            |	Defines the configuration for the core landing pages (i.e. `resource`, `activity`, `bibliographicresource`) are displayed in the user interface — including labels, fields, icons, cards, and templates.
+|`UI_SETTINGS`                       |	dict            |	Defines the configuration for how different entity types are displayed in the user interface — including labels, fields, icons, cards, and templates.
 |`APP_RDM_DETAIL_SIDE_BAR_TEMPLATES` |	list[str]       |	Lists custom templates for invenio standard side bar cards. Only the standard Invenio side bar cards are included. Templates are placed in `/templates/semantic-ui/invenio_app_rdm/records/details/side_bar`
 |`APP_RDM_RECORD_EXPORTERS`          |	dict[str, dict] |	Configures available data export formats (e.g. JSON, CSV), including serializer, filename pattern, and MIME type.
 |`ENTITIES`                          |	list[str]       |	Lists all entity types recognized by the MEX data model. Used for validation and filtering.
@@ -16,8 +16,11 @@ This document describes the configuration constants used for defining entity dis
 
 ## 🧱 UI_SETTINGS
 
-`UI_SETTINGS` defines the configuration for core the landing pages — including layout (the main section and the side bar), field mapping, icons, labels, and templates.
-Each core record's landing page (i.e. "resource", "activity", "bibliographicresource") has its own configuration object.
+`UI_SETTINGS` defines how different entity types are presented in the user interface, including both records with dedicated landing pages and supporting records.#
+
+For entities with dedicated landing pages (i.e. "resource", "activity", "bibliographicresource"), this includes layout (the main section and the side bar), field mapping, icons, labels and templates.
+
+Each entity type can have its own configuration object. Entity types without explicit configuration use the default behaviour.
 
 ### 🧩 Structure Overview
 
@@ -25,6 +28,7 @@ Each core record's landing page (i.e. "resource", "activity", "bibliographicreso
 UI_SETTINGS = {
     "<core_record_type>": {
         "label": "<Display label>",
+        "has_landing_page": True,
         "special_fields": { ... },
         "main": { ... },
         "side_bar": { ... },
@@ -32,6 +36,7 @@ UI_SETTINGS = {
     ...
 }
 ```
+The has_landing_page property determines whether records of an entity type have a dedicated landing page. If omitted, it defaults to False.
 
 ### 🧭 Entity Configuration Structure
 
@@ -40,9 +45,16 @@ Each entity configuration (e.g. `UI_SETTINGS["resource"]`) includes the followin
 Key             |  Required  |  Type             |  Description
 ----------------|------------|-------------------|------------------------
 label           |  ✓         |  str              |  User-facing label for this type of records (e.g "Publication")
+has_landing_page | - | bool | Whether records of this entity type have a dedicated landing page. Defaults to `False`.
 special_fields  |  ✓         |  dict[str, dict]  |  fields used in the template outside of the cards, these are not automatically added to the template but require custom implementation
 main            |  ✓         |  dict[str, dict]  |  Cards in the main section of the landing page
 right           |  ✓         |  dict[str, dict]  |  Cards displayed in the side bar (right column) of the record details page - only custom cards are listed here; standard Invenio cards are listed in the `APP_RDM_DETAIL_SIDE_BAR_TEMPLATES` (see: Constants Overview)
+
+### 🧩 has_landing_page
+Determines whether records of this entity type have a dedicated landing page.
+
+`True`: Related records of this entity type are presented as links to their dedicated landing pages.
+`False` (defaut): Related records of this entity type are presented as supporting records, which can be opened in the supporting record modal.
 
 ### 🧩 special_fields
 
@@ -119,6 +131,7 @@ Below is a minimal valid entity configuration block, illustrating all supported 
 UI_SETTINGS = {
     "example_entity": {
         "label": "Example Entity",
+        "has_landing_page": True,
         "special_fields": {
             "TITLE": {"field": "mex:title"},
             "DESCRIPTION": {"field": "mex:description"},
