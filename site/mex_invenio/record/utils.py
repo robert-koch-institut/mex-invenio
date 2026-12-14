@@ -60,7 +60,7 @@ def get_landing_page_record_types() -> set[str]:
     }
 
 
-def has_landing_page(record_type: str) -> bool:
+def has_landing_page(record_type: str | None) -> bool:
     """Does entity type have has_landing_page: True in UI_SETTINGS."""
     return (
         current_app.config.get("UI_SETTINGS", {})

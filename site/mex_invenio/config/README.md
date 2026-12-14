@@ -46,15 +46,48 @@ Key             |  Required  |  Type             |  Description
 ----------------|------------|-------------------|------------------------
 label           |  ✓         |  str              |  User-facing label for this type of records (e.g "Publication")
 has_landing_page | - | bool | Whether records of this entity type have a dedicated landing page. Defaults to `False`.
+landing_page_template | - | str | Overrides the detault landing page template path
 special_fields  |  ✓         |  dict[str, dict]  |  fields used in the template outside of the cards, these are not automatically added to the template but require custom implementation
 main            |  ✓         |  dict[str, dict]  |  Cards in the main section of the landing page
-right           |  ✓         |  dict[str, dict]  |  Cards displayed in the side bar (right column) of the record details page - only custom cards are listed here; standard Invenio cards are listed in the `APP_RDM_DETAIL_SIDE_BAR_TEMPLATES` (see: Constants Overview)
+side_bar           |  ✓         |  dict[str, dict]  |  Cards displayed in the side bar (right column) of the record details page - only custom cards are listed here; standard Invenio cards are listed in the `APP_RDM_DETAIL_SIDE_BAR_TEMPLATES` (see: Constants Overview)
 
 ### 🧩 has_landing_page
-Determines whether records of this entity type have a dedicated landing page.
 
-`True`: Related records of this entity type are presented as links to their dedicated landing pages.
-`False` (defaut): Related records of this entity type are presented as supporting records, which can be opened in the supporting record modal.
+Determines whether records of this entity type have a dedicated landing page. Defaults to `False` if omitted.
+
+- `True`: Records of this entity type have a dedicated landing page, and related records of this type are presented as links to their landing pages.
+- `False`: Related records of this entity type are presented as supporting records, which can be opened in the supporting record modal.
+
+By default, `resource`, `activity` and `bibliographicresource` have dedicated landing pages.
+
+Changes to this setting require the relevant records containing linked display data to be reindexed before their links reflect the new configuration.
+
+### 🧩 landing_page_template
+
+Optionally overrides the template used to render an entity's dedicated landing page. Only applicable when `has_landing_page` is `True`.
+
+If omitted, the template path is derived from the entity type:
+
+`invenio_app_rdm/records/landing_pages/<entity_type>.html`
+
+This convention allows new landing page types to be introduced without modifying the template selection logic in `detail.html`.
+
+For example:
+
+```python
+UI_SETTINGS = {
+    "example_entity": {
+        "label": "Example Entity",
+        "has_landing_page": True,
+        "landing_page_template": (
+            "invenio_app_rdm/records/landing_pages/custom_example.html"
+        ),
+        # Additional entity configuration
+    },
+}
+```
+
+The selected template must exist and support the configuration and metadata of the entity being rendered. Templates may be shared between entity types where their implementations support this.
 
 ### 🧩 special_fields
 

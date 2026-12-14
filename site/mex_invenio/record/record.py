@@ -9,7 +9,7 @@ from invenio_rdm_records.resources.serializers import UIJSONSerializer
 from invenio_stats import current_stats
 
 from mex_invenio.record.data_processing import normalise_record_data
-from mex_invenio.record.utils import _get_record_by_mex_id
+from mex_invenio.record.utils import _get_record_by_mex_id, has_landing_page
 
 
 class MexRecord(MethodView):
@@ -65,21 +65,20 @@ class MexRecord(MethodView):
         record_type = (
             record.get("metadata", {}).get("resource_type", {}).get("id", None)
         )
-        core_records = ["activity", "resource", "bibliographicresource"]
 
         if as_json:
             if normalised:
                 record["normalised"] = data
             return record
 
-        # return the record as JSON if it is not a core type
-        if record_type not in core_records:
-            record["normalised"] = data
-            return record
+        if has_landing_page(record_type):
+            return render_template(
+                self.template,
+                record=record,
+                is_preview=False,
+                data=data,
+            )
 
-        return render_template(
-            self.template,
-            record=record,
-            is_preview=False,
-            data=data,
-        )
+        # Return normalised JSON for records without a dedicated landing page.
+        record["normalised"] = data
+        return record

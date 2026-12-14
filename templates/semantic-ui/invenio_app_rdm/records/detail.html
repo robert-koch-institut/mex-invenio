@@ -49,7 +49,7 @@ it under the terms of the MIT License; see LICENSE file for more details.
 
 
 {%- block page_body %}
-{% set resource_types = ['resource', 'activity' , 'bibliographicresource'] %}
+{% set entity_settings = config.UI_SETTINGS.get(resource_type, {}) %}
 <div class="record landing_page" id="landing_page">
     <section id="banners" class="banners" aria-label="{{ _('Information banner') }}">
         {% if record.is_published and record.links.latest_html and not record.versions.is_latest %}
@@ -70,12 +70,13 @@ it under the terms of the MIT License; see LICENSE file for more details.
         </div>
         {% endif %}
     </section>
-    {% if resource_type == "resource" %}
-        {% include "invenio_app_rdm/records/landing_pages/resource.html" %}
-    {% elif resource_type == "activity" %}
-        {% include "invenio_app_rdm/records/landing_pages/activity.html" %}
-    {% elif resource_type == "bibliographicresource" %}
-        {% include "invenio_app_rdm/records/landing_pages/bibliographicresource.html" %}
+    {# Use the entity-named landing page template unless explicitly overridden. #}
+    {% if entity_settings.get("has_landing_page", False) %}
+        {% set landing_page_template = entity_settings.get(
+            "landing_page_template",
+            "invenio_app_rdm/records/landing_pages/" ~ resource_type ~ ".html"
+        ) %}
+        {% include landing_page_template %}
     {% else %}
     <div class="ui container">
         <div class="ui relaxed grid mt-5">
