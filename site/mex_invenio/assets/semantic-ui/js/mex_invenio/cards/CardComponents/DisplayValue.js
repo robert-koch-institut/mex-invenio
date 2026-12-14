@@ -1,22 +1,20 @@
 import React, { useState } from 'react';
 import { Button } from 'semantic-ui-react';
-import { getDisplayTitle } from "../displayUtils"; // TODO potentially prefer a "./utils"
+import { getDisplayTitle } from "../displayUtils";
 
-
-// TODO I've tweaked this but it makes several assumptions about calling code which is not ideal for composable components.
 const DisplayValues = ({
+  language = "en",
+  maxVisible = 3,
   values,
 }) => {
-  // We need to ensure this check happens BEFORE we attempt to access values as an array
-  if (!Array.isArray(values)) {
-    values = [values]
-  }
+  const items = Array.isArray(values)
+    ? values
+    : values == null ? [] : [values];
 
-  const maxVisible = 3;
-  const total = values.length;
-  const visible = values.slice(0, maxVisible);
-  const hidden = values.slice(maxVisible);
   const [showAll, setShowAll] = useState(false);
+
+  const total = values.length;
+  const visible = showAll ? items : items.slice(0, maxVisible);
 
   return (
     <div className="card-prop-value"
@@ -28,29 +26,20 @@ const DisplayValues = ({
     >
       {visible.map((v, index) => (
         <DisplayValue
-          key={index}
+          key={`display-value=${index}`}
+          language={language}
           v={v}
         />
       ))}
 
-      {hidden.length > 0 && (
-        <>
-          <div className="more-values" style={{ display: showAll ? 'block' : 'none' }}>
-            {hidden.map((v, index) => (
-              <DisplayValue
-                key={maxVisible + index}
-                v={v}
-              />
-            ))}
-          </div>
-
-          <Button
-            className="link-like"
-            onClick={() => setShowAll(!showAll)}
-          >
-            {showAll ? 'Show less ▲' : `Show all (${total}) ▼`}
-          </Button>
-        </>
+      {total > maxVisible && (
+        <Button
+          type="button"
+          className="link-like"
+          onClick={() => setShowAll(previous => !previous)}
+        >
+          {showAll ? "Show less ▲" : `Show all (${total}) ▼`}
+        </Button>
       )}
     </div>
   );
@@ -71,7 +60,7 @@ const DisplayValue = ({ v, language = "en" }) => {
   // ─────────────────────────
   // Simple external link
   // ─────────────────────────
-  if (v.url && v.url.includes("http")) {
+  if (v.url && /^https?:\/\//i.test(v.url)) {
     return (
       <a
         href={v.url}

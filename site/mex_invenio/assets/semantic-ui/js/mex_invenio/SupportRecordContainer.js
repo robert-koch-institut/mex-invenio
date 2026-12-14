@@ -9,10 +9,10 @@ import { mountCards } from "./cards";
 
 console.log("APP ENTRY LOADED");
 
-const SupportRecordRoot = () => {
-  // FIXME we are mounting the cards here TEMPORARILY
-  mountCards();
+// FIXME we are mounting the cards here TEMPORARILY
+mountCards();
 
+const SupportRecordRoot = () => {
   const initialId =
     document.getElementById("support-record")?.dataset.recordId || null;
 
