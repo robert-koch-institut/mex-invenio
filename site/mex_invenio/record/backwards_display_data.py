@@ -8,6 +8,8 @@ from mex_invenio.services.display_data import DisplayDataResolver
 class MexBackwardsDisplayData(MethodView):
     def get(self, record_id, field):
         try:
+            # If "all=true" is present, fetch all records and respond
+            all_records = request.args.get("all", "false").lower() == "true"
             page = int(request.args.get("page", 1))
             size = int(request.args.get("size", 20))
         except ValueError:
@@ -26,6 +28,7 @@ class MexBackwardsDisplayData(MethodView):
                 field,
                 page=page,
                 size=size,
+                all_records=all_records,
             )
         except ValueError as exc:
             abort(400, description=str(exc))
