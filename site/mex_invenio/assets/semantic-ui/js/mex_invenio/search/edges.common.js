@@ -541,7 +541,7 @@ mex.dateHistogram = function (params) {
             values.reverse();
             return values;
         },
-        renderer: new mex.renderers.DateHistogramSelector({
+        renderer: params.renderer || new mex.renderers.DateHistogramSelector({
             title: params.title || i18n.t(""),
             open: true,
             togglable: false,
@@ -927,6 +927,7 @@ mex.createdHistogram = function() {
         interval: "year",
         useCheckboxes: true,
         showSelected: false,
+        renderer: new mex.renderers.CreatedDateHistogramTable()
     });
 }
 
@@ -971,6 +972,7 @@ mex.startHistogram = function() {
         interval: "year",
         useCheckboxes: true,
         showSelected: false,
+        renderer: new mex.renderers.CreatedDateHistogramTable()
     });
 }
 
@@ -1003,7 +1005,8 @@ mex.endChart = function () {
         id: "end_chart",
         field: mex.constants.END_RANGE,
         category: "chart",
-        interval: "year"
+        interval: "year",
+        renderer: new mex.renderers.CreatedDateHistogramTable()
     });
 }
 
@@ -1059,6 +1062,7 @@ mex.publicationYearHistogram = function() {
         interval: "year",
         useCheckboxes: true,
         showSelected: false,
+        renderer: new mex.renderers.CreatedDateHistogramTable()
     });
 }
 
@@ -1857,11 +1861,20 @@ mex.renderers.CompoundDateSection = class extends edges.Renderer {
     draw() {
 
         let that = this;
+        let components = this.component.components;
 
         function componentList(components) {
             let f = "";
             for (let i = 0; i < components.length; i++) {
-                f += `<div id="${components[i].id}" class="${edges.util.jsClasses(that.namespace, components[i].category, that)}" style="display:none"></div>`;
+                let component = components[i];
+                let classes = edges.util.jsClasses(that.namespace, component.category, that);
+                if (component.category === "table") {
+                    let wrapperClass = edges.util.jsClasses(that.namespace, "table-wrapper", that);
+                    f += `<div class="${wrapperClass}"><div id="${component.id}" class="${classes}"></div></div>`;
+                } else {
+                    let ariaHidden = component.category === "chart" ? ' aria-hidden="true"' : "";
+                    f += `<div id="${component.id}" class="${classes}" style="display:none"${ariaHidden}></div>`;
+                }
             }
             return f;
         }
@@ -1873,17 +1886,24 @@ mex.renderers.CompoundDateSection = class extends edges.Renderer {
             return `<h4 class="facet-title">${str}</h4>`;
         }
 
+        function controls(category) {
+            let ids = components.filter(component => component.category === category)
+                .map(component => component.id).join(" ");
+            return ids ? ` aria-controls="${ids}"` : "";
+        }
+
         let frag = `<div>
-            ${title(this.title)}
-            <button class="${edges.util.jsClasses(this.namespace, "chart-button", this)}">${i18n.t("Chart")}</button>
-            <button class="${edges.util.jsClasses(this.namespace, "table-button", this)}">${i18n.t("Table")}</button>
-            ${componentList(this.component.components)}
-        </div>`;
+        ${title(this.title)}
+        <div class="date-view-toggle">
+            <button type="button" class="${edges.util.jsClasses(this.namespace, "chart-button", this)}"${controls("chart")}>${i18n.t("Chart")}</button>
+            <button type="button" class="${edges.util.jsClasses(this.namespace, "table-button", this)}"${controls("table")}>${i18n.t("Table")}</button>
+        </div>
+        ${componentList(components)}
+    </div>`;
 
         this.component.context.html(frag);
 
-        let showingSelector = edges.util.jsClassSelector(this.namespace, this.showing, this)
-        this.component.jq(showingSelector).show();
+        this._updateView();
 
         let selectorSelector = edges.util.jsClassSelector(this.namespace, "selector", this)
         this.component.jq(selectorSelector).show();
@@ -1896,22 +1916,39 @@ mex.renderers.CompoundDateSection = class extends edges.Renderer {
     }
 
     showChart() {
-        let tableSelector = edges.util.jsClassSelector(this.namespace, "table", this);
-        let chartSelector = edges.util.jsClassSelector(this.namespace, "chart", this);
-        this.component.jq(tableSelector).hide();
-        this.component.jq(chartSelector).show();
         this.showing = "chart";
+        this._updateView();
     }
 
     showTable() {
-        let tableSelector = edges.util.jsClassSelector(this.namespace, "table", this);
-        let chartSelector = edges.util.jsClassSelector(this.namespace, "chart", this);
-        this.component.jq(chartSelector).hide();
-        this.component.jq(tableSelector).show();
         this.showing = "table";
+        this._updateView();
     }
-}
 
+    _updateView() {
+        let showChart = this.showing === "chart";
+        let chartSelector = edges.util.jsClassSelector(this.namespace, "chart", this);
+        let tableWrapperSelector = edges.util.jsClassSelector(this.namespace, "table-wrapper", this);
+        let chartButtonSelector = edges.util.jsClassSelector(this.namespace, "chart-button", this);
+        let tableButtonSelector = edges.util.jsClassSelector(this.namespace, "table-button", this);
+
+        // Keep the table available to screen readers in both visual views.
+        let visuallyHidden = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;" +
+            "overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;";
+        let tableWrapper = this.component.jq(tableWrapperSelector);
+        if (showChart) {
+            this.component.jq(chartSelector).show();
+            tableWrapper.attr("style", visuallyHidden);
+        } else {
+            this.component.jq(chartSelector).hide();
+            tableWrapper.removeAttr("style");
+        }
+
+        this.component.jq(chartButtonSelector).attr("aria-pressed", String(showChart));
+        this.component.jq(tableButtonSelector).attr("aria-pressed", String(!showChart));
+    }
+
+};
 mex.renderers.SelectedFilters = class extends edges.Renderer {
     constructor(params) {
         super(params);
@@ -3660,6 +3697,40 @@ mex.renderers.RefiningANDTermSelector = class extends edges.Renderer {
         )}</a></span>`;
         return tt;
     };
+};
+
+mex.renderers.CreatedDateHistogramTable = class extends edges.Renderer {
+    draw() {
+        let ts = this.component;
+
+        if (!ts.values || ts.values.length === 0) {
+            ts.context.text(ts.values === false
+                ? i18n.t("Loading...")
+                : i18n.t("No data available"));
+            return;
+        }
+
+        let escape = value => edges.util.escapeHtml(String(value));
+        let rows = ts.values.slice().reverse().map(value => `
+            <tr>
+                <th scope="row">${escape(value.display)}</th>
+                <td>${escape(mex.countFormat(value.count))}</td>
+            </tr>
+        `).join("");
+
+        ts.context.html(`
+            <table>
+                <caption>${escape(i18n.t("Records by creation year"))}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">${escape(i18n.t("Year"))}</th>
+                        <th scope="col">${escape(i18n.t("Count"))}</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `);
+    }
 };
 
 mex.renderers.DateHistogramSelector = class extends edges.Renderer {

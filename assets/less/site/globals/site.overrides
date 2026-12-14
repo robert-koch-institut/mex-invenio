@@ -1273,3 +1273,50 @@ select.ui.dropdown {
     align-items: center;
     justify-content: space-between;
 }
+
+.date-view-toggle {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid @date-toggle-border;
+    border-radius: 999px;
+    background: @date-toggle-background;
+
+    > button {
+        min-height: 2.5rem;
+        padding: 0.375rem 1rem;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: @date-toggle-text;
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+
+        &:hover {
+            background: @date-toggle-hover;
+        }
+
+        &[aria-pressed="true"] {
+            background: @date-toggle-selected;
+            color: @date-toggle-selected-text;
+        }
+
+        &:focus-visible {
+            position: relative;
+            z-index: 1;
+            outline: 2px solid @date-toggle-focus;
+            outline-offset: 2px;
+        }
+    }
+}
+
+@media (forced-colors: active) {
+    .date-view-toggle > button[aria-pressed="true"] {
+        border-color: ButtonText;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
