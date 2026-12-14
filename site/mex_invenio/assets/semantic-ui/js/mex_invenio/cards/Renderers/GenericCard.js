@@ -1,8 +1,5 @@
 import React from "react";
-import { CardContainer } from "../CardComponents/CardContainer";
-import { CardProperty } from "../CardComponents/CardProperty";
-
-import { DisplayValues } from "../CardComponents/DisplayValue";
+import { CardContainer, CardProperty, DisplayValues } from "../CardComponents";
 import { useForwardLinkedRecords } from "../../api";
 import { normaliseLinkedRecords } from "../displayUtils";
 
