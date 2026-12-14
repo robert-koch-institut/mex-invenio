@@ -563,7 +563,7 @@ mex.dateHistogram = function (params) {
 };
 
 mex.dateRangeSelector = function(params) {
-    return new edges.components.MultiDateRangeEntry({
+    return new mex.components.MultiDateRangeEntry({
         id: params.id,
         category: params.category || "left",
         fields: [{field: params.field, display: "Date Field"}],
