@@ -4099,11 +4099,12 @@ mex.renderers.GraphicalDateHistogramSelector = class extends edges.Renderer {
 
         let graphData = null;
         if (ts.values && ts.values.length > 0) {
+            let ordered = ts.values.toReversed();
             graphData = [
                 {
                     type: "bar",
-                    x: ts.values.map((v) => v.display),
-                    y: ts.values.map((v) => v.count),
+                    x: ordered.map((v) => v.display),
+                    y: ordered.map((v) => v.count)
                 }
             ]
         }
@@ -4131,6 +4132,10 @@ mex.renderers.GraphicalDateHistogramSelector = class extends edges.Renderer {
         ts.context.html(frag);
 
         if (graphData) {
+            let years = graphData[0].x;
+            const numberOfBars = years.length;
+            const labelStep = Math.max(1, Math.ceil(numberOfBars / 5));
+
             let chartContainer = document.getElementById(chartId);
             this.chart = Plotly.newPlot(
                 chartContainer,
@@ -4145,7 +4150,12 @@ mex.renderers.GraphicalDateHistogramSelector = class extends edges.Renderer {
                         pad: 0
                     },
                     xaxis: {
-                        automargin: true
+                        type: "category",
+                        tickmode: "linear",
+                        automargin: true,
+                        dtick: labelStep,
+                        tick0: 0//,
+                        //tickformat: "d"
                     },
                     yaxis: {
                         type: "log",
