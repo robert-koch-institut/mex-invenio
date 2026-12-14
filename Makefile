@@ -1,4 +1,4 @@
-.PHONY: all setup hooks install lint test
+.PHONY: all setup hooks install lint test translations translation-files
 export PIPENV_VENV_IN_PROJECT = 1
 all: install lint test
 
@@ -25,14 +25,26 @@ install: setup hooks
 	pipenv install --dev; \
 	mkdir -p .venv/var/instance/translations .venv/var/instance/static .venv/var/instance/assets; \
 	ln -sfn ../../../templates .venv/var/instance/templates; \
-	cp -r ./translations/. .venv/var/instance/translations/; \
-	pipenv run python ./site/mex_invenio/scripts/merge_translations.py .venv/var/instance; \
-	(cd site/mex_invenio && INVENIO_INSTANCE_PATH=../../.venv/var/instance npm install && INVENIO_INSTANCE_PATH=../../.venv/var/instance npm run convert-po); \
-	pipenv run pybabel compile --directory=.venv/var/instance/translations; \
+	(cd site/mex_invenio && npm install); \
+	$(MAKE) translation-files; \
 	cp -r ./static/. .venv/var/instance/static/; \
 	cp -r ./assets/. .venv/var/instance/assets/; \
 	pipenv run invenio collect; \
-	pipenv run invenio webpack buildall; \
+	pipenv run invenio webpack buildall;
+
+translation-files:
+	# merge and compile backend and frontend translations
+	@ set -e; \
+	echo rebuilding translations; \
+	mkdir -p .venv/var/instance/translations; \
+	cp -r ./translations/. .venv/var/instance/translations/; \
+	pipenv run python ./site/mex_invenio/scripts/merge_translations.py .venv/var/instance; \
+	(cd site/mex_invenio && INVENIO_INSTANCE_PATH=../../.venv/var/instance npm run convert-po); \
+	pipenv run pybabel compile --directory=.venv/var/instance/translations;
+
+translations: translation-files
+	# rebuild frontend assets with updated translations
+	pipenv run invenio webpack buildall
 
 lint:
 	# run the linter hooks from pre-commit on all files
