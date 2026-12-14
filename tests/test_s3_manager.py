@@ -11,6 +11,7 @@ from mex_invenio.scripts.s3_manager import (
     get_model_metadata_files,
     get_s3_client_and_config,
     import_pending_diffs,
+    is_older_model_version,
     manage_s3_files,
 )
 from mex_invenio.scripts.utils import _read_state
@@ -170,6 +171,21 @@ def test_get_model_metadata_files_empty_when_no_match():
     assert get_model_metadata_files(contents) == []
 
 
+@pytest.mark.parametrize(
+    ("version", "installed", "older"),
+    [
+        ("4.10", "5.2", True),
+        ("5.1", "5.2", True),
+        ("4.9", "4.10", True),  # numeric, not string, comparison
+        ("5.2", "5.2", False),
+        ("5.3", "5.2", False),
+        ("4.10", "4.9", False),
+    ],
+)
+def test_is_older_model_version(version, installed, older):
+    assert is_older_model_version(version, installed) is older
+
+
 # ---------------------------------------------------------------------------
 # manage_s3_files
 # ---------------------------------------------------------------------------
@@ -215,7 +231,10 @@ def test_s3_client_config_failure(cli_runner, app_config, base_app):
         assert cli_runner(manage_s3_files).exit_code == 0
 
 
-def test_metadata_download_failure(cli_runner, app_config, s3_client):
+@patch(f"{_MODULE}.get_installed_model_version", return_value="4.10")
+def test_metadata_download_failure(
+    mock_installed_version, cli_runner, app_config, s3_client
+):
     """Script exits with code 1 (retry) when the S3 metadata download fails."""
     s3_client.list_objects_v2.return_value = {
         "Contents": [
@@ -226,8 +245,11 @@ def test_metadata_download_failure(cli_runner, app_config, s3_client):
     assert cli_runner(manage_s3_files).exit_code == 1
 
 
+@patch(f"{_MODULE}.get_installed_model_version", return_value="4.10")
 @patch(f"{_MODULE}.read_json_file", side_effect=Exception("parse error"))
-def test_read_new_metadata_failure(mock_read, cli_runner, app_config, s3_client):
+def test_read_new_metadata_failure(
+    mock_read, mock_installed_version, cli_runner, app_config, s3_client
+):
     """Script exits cleanly when reading the downloaded metadata.json fails."""
     s3_client.list_objects_v2.return_value = {
         "Contents": [
@@ -446,7 +468,7 @@ def test_diff_failure_skips_import(
 @patch(f"{_MODULE}.generate_diff")
 @patch(f"{_MODULE}.read_json_file")
 @patch(f"{_MODULE}.get_subdir_by_order")
-def test_unchanged_version_does_not_block_other_versions_in_same_run(
+def test_older_version_dump_is_skipped_without_blocking_installed_version(
     mock_get_subdir,
     mock_read_json,
     mock_generate_diff,
@@ -456,7 +478,7 @@ def test_unchanged_version_does_not_block_other_versions_in_same_run(
     app_config,
     s3_client,
 ):
-    """A non-installed-version dump (download-only) must not stop the installed version's dump from being reached and diffed in the same run."""
+    """A dump of an older model version is never downloaded, and the installed version's dump is still reached and diffed in the same run."""
     download_folder = str(app_config["S3_DOWNLOAD_FOLDER"])
     processed_path = os.path.join(download_folder, "processed")
     last_processed_410 = os.path.join(processed_path, "4.10", "20260101000000")
@@ -470,21 +492,8 @@ def test_unchanged_version_does_not_block_other_versions_in_same_run(
 
     mock_get_subdir.side_effect = fake_subdir
     mock_read_json.side_effect = [
-        (
-            "4.10",
-            "unused_checksum",
-            "2026-01-01T00:00:00Z",
-        ),  # 4.10 new metadata (not installed)
-        (
-            "5.0",
-            "new_checksum",
-            "2026-04-01T00:00:00Z",
-        ),  # 5.0 new metadata (installed version)
-        (
-            "4.10",
-            "old_checksum",
-            "2026-01-01T00:00:00Z",
-        ),  # fallback baseline (4.10's last processed)
+        ("5.0", "new_checksum", "2026-04-01T00:00:00Z"),  # 5.0 new metadata
+        ("4.10", "old_checksum", "2026-01-01T00:00:00Z"),  # fallback baseline
     ]
     mock_generate_diff.return_value = os.path.join(
         download_folder, "diffs", "20260401000001", "diff.ndjson"
@@ -500,15 +509,60 @@ def test_unchanged_version_does_not_block_other_versions_in_same_run(
     s3_client.list_objects_v2.return_value = {
         "Contents": [
             {"Key": "publisher-4.10/metadata.json", "LastModified": "2026-01-01"},
+            {"Key": "publisher-4.10/items.ndjson", "LastModified": "2026-01-01"},
             {"Key": "publisher-5.0/metadata.json", "LastModified": "2026-04-01"},
+            {"Key": "publisher-5.0/items.ndjson", "LastModified": "2026-04-01"},
         ]
     }
 
     result = cli_runner(manage_s3_files)
 
     assert result.exit_code == 0
+    downloaded_keys = [c.args[1] for c in s3_client.download_file.call_args_list]
+    assert downloaded_keys == [
+        "publisher-5.0/metadata.json",
+        "publisher-5.0/items.ndjson",
+    ]
     mock_generate_diff.assert_called_once_with("5.0")
     mock_import_pending.assert_called_once()
+
+
+@patch(f"{_MODULE}.get_installed_model_version", return_value="5.2")
+def test_older_version_downloadable_files_are_not_synced(
+    mock_installed_version,
+    cli_runner,
+    app_config,
+    base_app,
+    s3_client,
+    tmp_path,
+):
+    """Only the installed model version's downloadable files are fetched."""
+
+    def fake_download(bucket, key, dest):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w") as f:
+            f.write("{}")
+
+    s3_client.download_file.side_effect = fake_download
+    s3_client.list_objects_v2.return_value = {
+        "Contents": [
+            {"Key": "downloadable files-5.1/datapackage.json"},
+            {"Key": "downloadable files-5.1/a.csv"},
+            {"Key": "downloadable files-5.2/datapackage.json"},
+            {"Key": "downloadable files-5.2/a.csv"},
+        ]
+    }
+
+    with patch.dict(
+        base_app.config, {"DOWNLOADABLE_FILES_DIR": str(tmp_path / "downloadable")}
+    ):
+        assert cli_runner(manage_s3_files).exit_code == 0
+
+    downloaded_keys = {c.args[1] for c in s3_client.download_file.call_args_list}
+    assert downloaded_keys == {
+        "downloadable files-5.2/datapackage.json",
+        "downloadable files-5.2/a.csv",
+    }
 
 
 @patch(f"{_MODULE}.get_timestamp", new=lambda: "20260501000001")

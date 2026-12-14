@@ -31,6 +31,7 @@ import boto3
 import click
 from dotenv import load_dotenv
 from flask import current_app
+from packaging.version import Version
 
 from mex_invenio.scripts.diff_manager import generate_diff
 from mex_invenio.scripts.import_data import import_data
@@ -134,13 +135,24 @@ def import_pending_diffs(s3_download_folder: str, user_email: str) -> bool:
     return True
 
 
+METADATA_KEY_PATTERN = re.compile(r"publisher-(\d+\.\d+)/metadata\.json$")
+
+
 def get_model_metadata_files(contents):
     """Return all bucket entries whose key matches 'publisher-<model_version>/metadata.json'."""
     matches = []
     for bucket_file in contents:
-        if re.search(r"publisher-\d+\.\d+/metadata\.json$", bucket_file["Key"]):
+        if METADATA_KEY_PATTERN.search(bucket_file["Key"]):
             matches.append(bucket_file)
     return matches
+
+
+def is_older_model_version(model_version: str, installed_version: str) -> bool:
+    """Whether model_version ('<major>.<minor>') predates the installed one.
+
+    Compared numerically, so '4.10' is newer than '4.9'.
+    """
+    return Version(model_version) < Version(installed_version)
 
 
 def sync_downloadable_files(s3_client, s3_bucket, contents, model_version) -> bool:
@@ -148,6 +160,10 @@ def sync_downloadable_files(s3_client, s3_bucket, contents, model_version) -> bo
 
     Downloads every file under that prefix (CSVs and their per-file
     metadata_*.json) into a tmp directory, then atomically swaps it into
+    Only the installed model version's prefix is synced, so the files of
+    older model versions are never downloaded.
+    Downloads every file under that prefix (CSVs and the datapackage.json
+    describing them) into a tmp directory, then atomically swaps it into
     place so nginx and the /downloads page never see a half-written set.
     The outcome is recorded in the "downloadable_files" section of
     .import_state, which has its own status so a failed download never
@@ -468,6 +484,16 @@ def manage_s3_files():
         return
 
     for metadata_file in metadata_files:
+        # Dumps of older model versions can never be imported, so don't fetch them.
+        # The version is in the key, so nothing has to be downloaded to find this out.
+        key_version = METADATA_KEY_PATTERN.search(metadata_file["Key"]).group(1)
+        if is_older_model_version(key_version, installed_model_version):
+            logger.info(
+                f"Skipping {metadata_file['Key']}: model version {key_version} is "
+                f"older than installed version {installed_model_version}."
+            )
+            continue
+
         # Create tmp draft downloaded location for dump
         dump_folder = f"draft-{get_timestamp()}"
         # e.g. s3_downloads/downloaded/tmp/draft-20260430104905
@@ -496,11 +522,11 @@ def manage_s3_files():
             continue
 
         if new_model_version != installed_model_version:
-            # Not the version we process/diff -- just cache the dump so it's
-            # already available locally once this version becomes installed
-            # (upgrade transition).
+            # A newer version than we process/diff -- just cache the dump so
+            # it's already available locally once this version becomes
+            # installed (upgrade transition).
             logger.info(
-                f"Model version {new_model_version} does not match installed "
+                f"Model version {new_model_version} is newer than installed "
                 f"version {installed_model_version}; downloading only."
             )
             if not _download_items_file(
