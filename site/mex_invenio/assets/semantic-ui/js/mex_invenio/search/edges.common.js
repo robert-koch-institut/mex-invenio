@@ -1870,7 +1870,7 @@ mex.renderers.CompoundDateSection = class extends edges.Renderer {
                 let classes = edges.util.jsClasses(that.namespace, component.category, that);
                 if (component.category === "table") {
                     let wrapperClass = edges.util.jsClasses(that.namespace, "table-wrapper", that);
-                    f += `<div class="${wrapperClass}"><div id="${component.id}" class="${classes}"></div></div>`;
+                    f += `<div class="${wrapperClass} date-histogram-table-scroll"><div id="${component.id}" class="${classes}"></div></div>`;
                 } else {
                     let ariaHidden = component.category === "chart" ? ' aria-hidden="true"' : "";
                     f += `<div id="${component.id}" class="${classes}" style="display:none"${ariaHidden}></div>`;
@@ -1895,8 +1895,8 @@ mex.renderers.CompoundDateSection = class extends edges.Renderer {
         let frag = `<div>
         ${title(this.title)}
         <div class="date-view-toggle">
-            <button type="button" class="${edges.util.jsClasses(this.namespace, "chart-button", this)}"${controls("chart")}>${i18n.t("Chart")}</button>
-            <button type="button" class="${edges.util.jsClasses(this.namespace, "table-button", this)}"${controls("table")}>${i18n.t("Table")}</button>
+            <button type="button" class="${edges.util.jsClasses(this.namespace, "chart-button", this)}"${controls("chart")}>${i18n.t("Chart")}<span class="date-view-toggle__track" aria-hidden="true"></span></button>
+            <button type="button" class="${edges.util.jsClasses(this.namespace, "table-button", this)}"${controls("table")}><span class="date-view-toggle__track" aria-hidden="true"></span>${i18n.t("Table")}</button>
         </div>
         ${componentList(components)}
     </div>`;
@@ -1939,9 +1939,11 @@ mex.renderers.CompoundDateSection = class extends edges.Renderer {
         if (showChart) {
             this.component.jq(chartSelector).show();
             tableWrapper.attr("style", visuallyHidden);
+            tableWrapper.removeAttr("tabindex");
         } else {
             this.component.jq(chartSelector).hide();
             tableWrapper.removeAttr("style");
+            tableWrapper.attr("tabindex", "0");
         }
 
         this.component.jq(chartButtonSelector).attr("aria-pressed", String(showChart));

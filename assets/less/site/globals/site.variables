@@ -99,3 +99,5 @@
 @date-toggle-selected: @inputBorder;
 @date-toggle-selected-text: #fff;
 @date-toggle-focus: @rki-blue;
+@date-toggle-track: @rki-dark-blue;
+@date-toggle-dot: @rki-dark-blue;

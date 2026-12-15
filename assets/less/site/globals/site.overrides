@@ -1276,32 +1276,24 @@ select.ui.dropdown {
 
 .date-view-toggle {
     display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.2rem;
     margin-bottom: 0.75rem;
-    border: 1px solid @date-toggle-border;
-    border-radius: 999px;
-    background: @date-toggle-background;
 
     > button {
-        min-height: 2.5rem;
-        padding: 0.375rem 1rem;
-        border: 1px solid transparent;
-        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 2rem;
+        padding: 0;
+        border: 0;
         background: transparent;
         color: @date-toggle-text;
         font: inherit;
-        font-weight: 600;
-        line-height: 1.2;
         cursor: pointer;
 
-        &:hover {
-            background: @date-toggle-hover;
-        }
-
+        &:hover,
         &[aria-pressed="true"] {
-            background: @date-toggle-selected;
-            color: @date-toggle-selected-text;
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
         }
 
         &:focus-visible {
@@ -1310,13 +1302,100 @@ select.ui.dropdown {
             outline: 2px solid @date-toggle-focus;
             outline-offset: 2px;
         }
+
+        &:first-child .date-view-toggle__track {
+            border-inline-end: 0;
+            border-radius: 999px 0 0 999px;
+        }
+
+        &:last-child .date-view-toggle__track {
+            border-inline-start: 0;
+            border-radius: 0 999px 999px 0;
+        }
+
+        &[aria-pressed="true"] .date-view-toggle__track::after {
+            content: "";
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: @date-toggle-dot;
+        }
+    }
+
+    &__track {
+        display: inline-grid;
+        place-items: center;
+        box-sizing: border-box;
+        flex: none;
+        width: 1.125rem;
+        height: 1.125rem;
+        border: 1px solid @date-toggle-border;
+        background: transparent;
+    }
+}
+
+@media (forced-colors: active) {
+    .date-view-toggle__track {
+        border-color: @darkLinkColor;
+    }
+
+    .date-view-toggle > button[aria-pressed="true"] .date-view-toggle__track::after {
+        forced-color-adjust: none;
+        background: @darkLinkColor;
     }
 }
 
 @media (forced-colors: active) {
     .date-view-toggle > button[aria-pressed="true"] {
-        border-color: ButtonText;
+        border-color: @darkLinkColor;
         text-decoration: underline;
         text-underline-offset: 0.2em;
     }
+}
+
+.date-histogram-table-scroll {
+    --table-header-background: #f5fafb;
+    --table-header-border: #bdcbd2;
+    --table-focus-colour: #0b57a5;
+}
+
+/* Apply the scroll area only while Table view is visible. */
+.date-histogram-table-scroll[tabindex="0"] {
+    max-block-size: 14rem;
+    overflow: auto;
+}
+
+.date-histogram-table-scroll:focus-visible {
+    outline: 2px solid var(--table-focus-colour);
+    outline-offset: 2px;
+}
+
+.date-histogram-table-scroll table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.date-histogram-table-scroll caption {
+    caption-side: top;
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+}
+
+.date-histogram-table-scroll th,
+.date-histogram-table-scroll td {
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+}
+
+.date-histogram-table-scroll thead th {
+    position: sticky;
+    inset-block-start: 0;
+    background-color: var(--table-header-background);
+    border-block-end: 1px solid var(--table-header-border);
+}
+
+.date-histogram-table-scroll tr > :last-child {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
 }
