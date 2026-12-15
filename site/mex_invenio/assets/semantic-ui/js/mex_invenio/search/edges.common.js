@@ -1018,6 +1018,7 @@ mex.endHistogram = function() {
         interval: "year",
         useCheckboxes: true,
         showSelected: false,
+        renderer: new mex.renderers.CreatedDateHistogramTable()
     });
 }
 
