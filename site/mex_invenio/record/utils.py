@@ -51,19 +51,10 @@ def _get_record_by_mex_id(mex_id):
     return results
 
 
-def get_landing_page_record_types() -> set[str]:
-    """Return the entity types from UI_SETTINGS with has_landing_page: True."""
-    return {
-        record_type
-        for record_type, settings in current_app.config.get("UI_SETTINGS", {}).items()
-        if settings.get("has_landing_page", False)
-    }
-
-
 def has_landing_page(record_type: str | None) -> bool:
-    """Does entity type have has_landing_page: True in UI_SETTINGS."""
-    return (
+    """Does entity type have landing_page configured in UI_SETTINGS?"""
+    return bool(
         current_app.config.get("UI_SETTINGS", {})
         .get(record_type, {})
-        .get("has_landing_page", False)
+        .get("landing_page")
     )

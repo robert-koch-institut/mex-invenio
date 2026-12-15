@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Button } from 'semantic-ui-react';
-import { settings } from './settings';
 
 const DisplayValues = ({
   values,
@@ -110,7 +109,9 @@ const DisplayValue = ({ v }) => {
               alt=""
               role="presentation"
             />
-            <span className="sr-only">{settings.CORE_ENTITIES[v.core]}</span>
+            <span className="sr-only">
+              {window.APP_CONFIG?.core_entities?.[v.core] ?? v.core}
+            </span>
           </span>
           {combinedTitle}
         </div>

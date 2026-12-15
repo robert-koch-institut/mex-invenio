@@ -1,0 +1,13 @@
+<script>
+    window.APP_CONFIG = {
+        ...window.APP_CONFIG,
+        current_lang: {{ current_i18n.language | string | tojson }},
+        core_entities: {
+            {% for entity_type, settings in config.UI_SETTINGS.items() %}
+                {% if settings.get("landing_page") %}
+                    {{ entity_type | tojson }}: {{ settings.label | string | tojson }},
+                {% endif %}
+            {% endfor %}
+        }
+    };
+</script>

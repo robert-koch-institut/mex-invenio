@@ -29,10 +29,8 @@
 {% endblock %}
 
 {% block javascript %}
+    {% include "mex_invenio/includes/app_config.html" %}
     {{ super() }}
-    <script>
-        window.APP_CONFIG = {current_lang: "{{current_i18n.language}}" }
-    </script>
     {{ webpack['search_bibliographicresources.js'] }}
 
 <script>
