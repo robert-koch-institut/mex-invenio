@@ -28,7 +28,7 @@ Each entity type can have its own configuration object. Entity types without exp
 UI_SETTINGS = {
     "<core_record_type>": {
         "label": "<Display label>",
-        "has_landing_page": True,
+        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html",
         "special_fields": { ... },
         "main": { ... },
         "side_bar": { ... },
@@ -36,7 +36,7 @@ UI_SETTINGS = {
     ...
 }
 ```
-The has_landing_page property determines whether records of an entity type have a dedicated landing page. If omitted, it defaults to False.
+The landing_page property determines whether records of an entity type have a dedicated landing page. If omitted, the page will render as a supporting record.
 
 ### 🧭 Entity Configuration Structure
 
@@ -64,9 +64,7 @@ For example:
 UI_SETTINGS = {
     "example_entity": {
         "label": "Example Entity",
-        "landing_page": (
-            "invenio_app_rdm/records/landing_pages/example_entity.html"
-        ),
+        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html",
         # Additional entity configuration
     },
 }
@@ -153,7 +151,7 @@ Below is a minimal valid entity configuration block, illustrating all supported 
 UI_SETTINGS = {
     "example_entity": {
         "label": "Example Entity",
-        "has_landing_page": True,
+        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html"
         "special_fields": {
             "TITLE": {"field": "mex:title"},
             "DESCRIPTION": {"field": "mex:description"},
