@@ -340,282 +340,342 @@ RDM_SEARCH = {**RDM_SEARCH, "facets": ["restricted_resource_type"]}
 ACCESS_COLOR_MAP = {"restricted": "#ecb9bd", "open": "#cde0c1"}
 
 UI_SETTINGS = {
-    "resource": {
-        "label": _("Data Source/Dataset"),
-        "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
-        "special_fields": {
-            "RESOURCE_TYPE_SPECIFIC": {"field": "mex:resourceTypeSpecific"},
-            "RESOURCE_TYPE_GENERAL": {"field": "mex:resourceTypeGeneral"},
-            "CREATED": {"field": "mex:created"},
-            "ACCESS_RESTRICTION": {
-                "field": "mex:accessRestriction",
-                "color_map": {
-                    "https://mex.rki.de/item/access-restriction-1": ACCESS_COLOR_MAP[
-                        "open"
+        "resourceseries": {
+            "label": _("Datasets Series"),
+            "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
+            "special_fields": {
+                "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
+                "DESCRIPTION": {"field": "mex:description"},
+                "TITLE": {"field": "mex:title"},
+            },
+            "main": {
+                "keywords": {
+                    "title": _("Theme & Keywords"),
+                    "icon": "theme.svg",
+                    "template": "theme_keywords.html",
+                    "properties": [
+                        # overwritten in the template
+                        {"field": "mex:keyword"},
                     ],
-                    "https://mex.rki.de/item/access-restriction-2": ACCESS_COLOR_MAP[
-                        "restricted"
+                },
+                "coverage": {
+                    "title": _("Data Representation & Coverage"),
+                    "icon": "coverage.svg",
+                    "template": "coverage.html",
+                    "properties": [
+                        {"field": "mex:start", "label": _("start.singular")},
+                        {"field": "mex:end", "label": _("end.singular")},
+                        {"field": "mex:spatial", "label": _("spatial.singular")},
+                    ],
+                },
+                "legal": {
+                    "title": _("Legal Basis & Data Provenance"),
+                    "icon": "legal.svg",
+                    "properties": [
+                        {
+                            "field": "mex:hasLegalBasis",
+                            "label": _("hasLegalBasis.singular"),
+                        },
+                    ],
+                },
+                "processing": {
+                    "title": _("Data Collection & Processing"),
+                    "icon": "processing.svg",
+                    "properties": [
+                        {
+                            "field": "mex:accrualPeriodicity",
+                            "label": _("accrualPeriodicity.singular"),
+                        },
+                    ],
+                },
+                "publication": {
+                    "title": _("Related Publications & Further Documentation"),
+                    "icon": "publication.svg",
+                    "properties": [
+                        {
+                            "field": "mex:documentation",
+                            "label": _("documentation.singular"),
+                        },
                     ],
                 },
             },
-            "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
-            "DESCRIPTION": {"field": "mex:description"},
-            "LANGUAGE": {"field": "mex:language"},
-            "MODIFIED": {"field": "mex:modified"},
-            "MESH_ID": {
-                "field": "mex:meshId",
-                "prefixes": ["http://id.nlm.nih.gov/mesh/"],
-            },
-            "LOINC": {"field": "mex:loincId", "prefixes": ["https://loinc.org/"]},
-            "ICD10": {"field": "mex:icd10code"},
-            "TITLE": {"field": "mex:title"},
-        },
-        "main": {
-            "creators": {
-                "title": _("Creators & Contributors"),
-                "icon": "creators.svg",
-                "properties": [
-                    {"field": "mex:creator", "label": _("creator.singular")},
-                    {"field": "mex:unitInCharge", "label": _("unitInCharge.singular")},
-                    {"field": "mex:contributor", "label": _("contributor.singular")},
-                    {
-                        "field": "mex:contributingUnit",
-                        "label": _("contributingUnit.singular"),
-                    },
-                    {
-                        "field": "mex:externalPartner",
-                        "label": _("externalPartner.singular"),
-                    },
-                ],
-            },
-            "keywords": {
-                "title": _("Theme & Keywords"),
-                "icon": "theme.svg",
-                "template": "theme_keywords.html",
-                "properties": [
-                    # overwritten in the template
-                    {"field": "mex:theme"},
-                    {"field": "mex:healthCategory"},
-                    {"field": "mex:keyword"},
-                ],
-            },
-            "coverage": {
-                "title": _("Data Representation & Coverage"),
-                "icon": "coverage.svg",
-                "template": "coverage.html",
-                "properties": [
-                    {"field": "mex:temporal", "label": _("temporal.singular")},
-                    {"field": "mex:start", "label": _("start.singular")},
-                    {"field": "mex:end", "label": _("end.singular")},
-                    {"field": "mex:spatial", "label": _("spatial.singular")},
-                    {"field": "fn", "label": _("Typisches Alter")},
-                    {
-                        "field": "mex:populationCoverage",
-                        "label": _("populationCoverage.singular"),
-                    },
-                    {
-                        "field": "mex:sizeOfDataBasis",
-                        "label": _("sizeOfDataBasis.singular"),
-                    },
-                    {
-                        "field": "mex:numberOfRecords",
-                        "label": _("numberOfRecords.singular"),
-                    },
-                    {
-                        "field": "mex:numberOfUniqueIndividuals",
-                        "label": _("numberOfUniqueIndividuals.singular"),
-                    },
-                ],
-            },
-            "legal": {
-                "title": _("Legal Basis & Data Provenance"),
-                "icon": "legal.svg",
-                "properties": [
-                    {
-                        "field": "mex:hasLegalBasis",
-                        "label": _("hasLegalBasis.singular"),
-                    },
-                    {"field": "mex:hasPurpose", "label": _("hasPurpose.singular")},
-                    {
-                        "field": "mex:hasPurposeDescription",
-                        "label": _("hasPurposeDescription.singular"),
-                    },
-                    {
-                        "field": "mex:hasPersonalData",
-                        "label": _("hasPersonalData.singular"),
-                    },
-                    {"field": "mex:source", "label": _("source.singular")},
-                ],
-            },
-            "processing": {
-                "title": _("Data Collection & Processing"),
-                "icon": "processing.svg",
-                "properties": [
-                    {
-                        "field": "mex:resourceCreationMethod",
-                        "label": _("resourceCreationMethod.singular"),
-                    },
-                    {
-                        "field": "mex:accrualPeriodicity",
-                        "label": _("accrualPeriodicity.singular"),
-                    },
-                    {
-                        "field": "mex:anonymizationPseudonymization",
-                        "label": _("anonymizationPseudonymization.singular"),
-                    },
-                    {
-                        "field": "mex:instrumentToolOrApparatus",
-                        "label": _("instrumentToolOrApparatus.singular"),
-                    },
-                ],
-            },
-            "quality": {
-                "title": _("Standards & Quality"),
-                "icon": "quality.svg",
-                "properties": [
-                    {"field": "mex:conformsTo", "label": _("conformsTo.singular")},
-                    {
-                        "field": "mex:qualityInformation",
-                        "label": _("qualityInformation.singular"),
-                    },
-                    {
-                        "field": "mex:hasCodeValues",
-                        "label": _("hasCodeValues.singular"),
-                    },
-                    {
-                        "field": "mex:hasCodingSystem",
-                        "label": _("hasCodingSystem.singular"),
-                    },
-                    {"field": "mex:analytics", "label": _("analytics.singular")},
-                    {"field": "mex:sample", "label": _("sample.singular")},
-                ],
-            },
-            "methodology": {
-                "title": _("Methodology"),
-                "icon": "methodology.svg",
-                "template": "methodology.html",
-                "properties": [
-                    # overwritten in the template
-                    {"field": "mex:method", "label": _("method.singular")},
-                    {
-                        "field": "mex:methodDescription",
-                        "label": _("methodDescription.singular"),
-                    },
-                ],
-            },
-            "publication": {
-                "title": _("Related Publications & Further Documentation"),
-                "icon": "publication.svg",
-                "properties": [
-                    {
-                        "field": "mex:publication",
-                        "label": _("publication.singular"),
-                    },
-                    {
-                        "field": "mex:documentation",
-                        "label": _("documentation.singular"),
-                    },
-                ],
-            },
-            "generatedBy": {
-                "title": _("Zugehörige Projekte"),
-                "icon": "relatedProjects.svg",
-                "properties": [
-                    {"field": "mex:wasGeneratedBy"},
-                ],
-            },
-            "relatedResources": {
-                "type": "container",
-                "title": _("Related Resources"),
-                "icon": "relatedResources.svg",
-                "components": [
-                    {
-                        "type": "component",
-                        "title": _("partOf"),
-                        "properties": [
-                            {"field": "mex:isPartOf"},
-                        ],
-                    },
-                    {
-                        "type": "component",
-                        "title": _("includes"),
-                        "properties": [
-                            {"field": "mex:isPartOf", "is_backwards_linked": True},
-                        ],
-                    },
-                    {
-                        "type": "component",
-                        "title": _("Related Resources"),
-                        "properties": [
-                            {"field": "mex:relatedResource"},
-                        ],
-                    },
-                ],
-            },
-            "datasetSeries": {
-                "title": _("Dataset Series"),
-                "icon": "relatedResources.svg",
-                "properties": [
-                    {"field": "mex:inSeries", "label": _("inSeries.singular")},
-                    {
-                        "field": "mex:inSeriesFirstResource",
-                        "label": _("inSeriesFirstResource.singular"),
-                    },
-                    {
-                        "field": "mex:inSeriesLastResource",
-                        "label": _("inSeriesLastResource.singular"),
-                    },
-                ],
+            "side_bar": {
+                "contact": {
+                    "title": _("Contact"),
+                    "template": "contact.html",
+                    "icon": "contact.svg",
+                    "properties": [
+                        {"field": "mex:contact"},
+                    ],
+                },
             },
         },
-        "side_bar": {
-            "contact": {
-                "title": _("Contact"),
-                "template": "contact.html",
-                "icon": "contact.svg",
-                "properties": [
-                    {"field": "mex:contact"},
-                ],
-            },
-            "access": {
-                "title": _("Access & Usage Rights"),
-                "icon": "access.svg",
-                "properties": [
-                    {
-                        "field": "mex:accessRestriction",
-                        "label": _("accessRestriction.singular"),
-                    },
-                    {
-                        "field": "mex:doi",
-                        "label": _("doi.singular"),
-                        "prefixes": [
-                            "https://dx.doi.org/",
-                            "http://doi.org/",
-                            "https://doi.org/",
-                            "http://dx.doi.org/",
+        "resource": {
+            "extends": "resourceseries",
+            "label": _("Data Source/Dataset"),
+            "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
+            "special_fields": {
+                "RESOURCE_TYPE_SPECIFIC": {"field": "mex:resourceTypeSpecific"},
+                "RESOURCE_TYPE_GENERAL": {"field": "mex:resourceTypeGeneral"},
+                "CREATED": {"field": "mex:created"},
+                "ACCESS_RESTRICTION": {
+                    "field": "mex:accessRestriction",
+                    "color_map": {
+                        "https://mex.rki.de/item/access-restriction-1": ACCESS_COLOR_MAP[
+                            "open"
+                        ],
+                        "https://mex.rki.de/item/access-restriction-2": ACCESS_COLOR_MAP[
+                            "restricted"
                         ],
                     },
-                    {"field": "mex:landingPage", "label": _("landingPage.singular")},
-                    {"field": "mex:license", "label": _("license.singular")},
-                    {"field": "mex:rights", "label": _("rights.singular")},
-                ],
+                },
+                "LANGUAGE": {"field": "mex:language"},
+                "MODIFIED": {"field": "mex:modified"},
+                "MESH_ID": {
+                    "field": "mex:meshId",
+                    "prefixes": ["http://id.nlm.nih.gov/mesh/"],
+                },
+                "LOINC": {"field": "mex:loincId", "prefixes": ["https://loinc.org/"]},
+                "ICD10": {"field": "mex:icd10code"},
             },
-            "files": {
-                "title": _("Files"),
-                "icon": "distribution.svg",
-                "properties": [{"field": "mex:distribution"}],
+            "main": {
+                "creators": {
+                    "title": _("Creators & Contributors"),
+                    "icon": "creators.svg",
+                    "properties": [
+                        {"field": "mex:creator", "label": _("creator.singular")},
+                        {"field": "mex:unitInCharge", "label": _("unitInCharge.singular")},
+                        {"field": "mex:contributor", "label": _("contributor.singular")},
+                        {
+                            "field": "mex:contributingUnit",
+                            "label": _("contributingUnit.singular"),
+                        },
+                        {
+                            "field": "mex:externalPartner",
+                            "label": _("externalPartner.singular"),
+                        },
+                    ],
+                },
+                "keywords": {
+                    "title": _("Theme & Keywords"),
+                    "icon": "theme.svg",
+                    "template": "theme_keywords.html",
+                    "properties": [
+                        # overwritten in the template
+                        {"field": "mex:theme"},
+                        {"field": "mex:healthCategory"},
+                        {"field": "mex:keyword"},
+                    ],
+                },
+                "coverage": {
+                    "title": _("Data Representation & Coverage"),
+                    "icon": "coverage.svg",
+                    "template": "coverage.html",
+                    "properties": [
+                        {"field": "mex:temporal", "label": _("temporal.singular")},
+                        {"field": "mex:start", "label": _("start.singular")},
+                        {"field": "mex:end", "label": _("end.singular")},
+                        {"field": "mex:spatial", "label": _("spatial.singular")},
+                        {"field": "fn", "label": _("Typisches Alter")},
+                        {
+                            "field": "mex:populationCoverage",
+                            "label": _("populationCoverage.singular"),
+                        },
+                        {
+                            "field": "mex:sizeOfDataBasis",
+                            "label": _("sizeOfDataBasis.singular"),
+                        },
+                        {
+                            "field": "mex:numberOfRecords",
+                            "label": _("numberOfRecords.singular"),
+                        },
+                        {
+                            "field": "mex:numberOfUniqueIndividuals",
+                            "label": _("numberOfUniqueIndividuals.singular"),
+                        },
+                    ],
+                },
+                "legal": {
+                    "title": _("Legal Basis & Data Provenance"),
+                    "icon": "legal.svg",
+                    "properties": [
+                        {
+                            "field": "mex:hasLegalBasis",
+                            "label": _("hasLegalBasis.singular"),
+                        },
+                        {"field": "mex:hasPurpose", "label": _("hasPurpose.singular")},
+                        {
+                            "field": "mex:hasPurposeDescription",
+                            "label": _("hasPurposeDescription.singular"),
+                        },
+                        {
+                            "field": "mex:hasPersonalData",
+                            "label": _("hasPersonalData.singular"),
+                        },
+                        {"field": "mex:source", "label": _("source.singular")},
+                    ],
+                },
+                "processing": {
+                    "title": _("Data Collection & Processing"),
+                    "icon": "processing.svg",
+                    "properties": [
+                        {
+                            "field": "mex:resourceCreationMethod",
+                            "label": _("resourceCreationMethod.singular"),
+                        },
+                        {
+                            "field": "mex:accrualPeriodicity",
+                            "label": _("accrualPeriodicity.singular"),
+                        },
+                        {
+                            "field": "mex:anonymizationPseudonymization",
+                            "label": _("anonymizationPseudonymization.singular"),
+                        },
+                        {
+                            "field": "mex:instrumentToolOrApparatus",
+                            "label": _("instrumentToolOrApparatus.singular"),
+                        },
+                    ],
+                },
+                "quality": {
+                    "title": _("Standards & Quality"),
+                    "icon": "quality.svg",
+                    "properties": [
+                        {"field": "mex:conformsTo", "label": _("conformsTo.singular")},
+                        {
+                            "field": "mex:qualityInformation",
+                            "label": _("qualityInformation.singular"),
+                        },
+                        {
+                            "field": "mex:hasCodeValues",
+                            "label": _("hasCodeValues.singular"),
+                        },
+                        {
+                            "field": "mex:hasCodingSystem",
+                            "label": _("hasCodingSystem.singular"),
+                        },
+                        {"field": "mex:analytics", "label": _("analytics.singular")},
+                        {"field": "mex:sample", "label": _("sample.singular")},
+                    ],
+                },
+                "methodology": {
+                    "title": _("Methodology"),
+                    "icon": "methodology.svg",
+                    "template": "methodology.html",
+                    "properties": [
+                        # overwritten in the template
+                        {"field": "mex:method", "label": _("method.singular")},
+                        {
+                            "field": "mex:methodDescription",
+                            "label": _("methodDescription.singular"),
+                        },
+                    ],
+                },
+                "publication": {
+                    "title": _("Related Publications & Further Documentation"),
+                    "icon": "publication.svg",
+                    "properties": [
+                        {
+                            "field": "mex:publication",
+                            "label": _("publication.singular"),
+                        },
+                        {
+                            "field": "mex:documentation",
+                            "label": _("documentation.singular"),
+                        },
+                    ],
+                },
+                "generatedBy": {
+                    "title": _("Zugehörige Projekte"),
+                    "icon": "relatedProjects.svg",
+                    "properties": [
+                        {"field": "mex:wasGeneratedBy"},
+                    ],
+                },
+                "relatedResources": {
+                    "type": "container",
+                    "title": _("Related Resources"),
+                    "icon": "relatedResources.svg",
+                    "components": [
+                        {
+                            "type": "component",
+                            "title": _("partOf"),
+                            "properties": [
+                                {"field": "mex:isPartOf"},
+                            ],
+                        },
+                        {
+                            "type": "component",
+                            "title": _("includes"),
+                            "properties": [
+                                {"field": "mex:isPartOf", "is_backwards_linked": True},
+                            ],
+                        },
+                        {
+                            "type": "component",
+                            "title": _("Related Resources"),
+                            "properties": [
+                                {"field": "mex:relatedResource"},
+                            ],
+                        },
+                    ],
+                },
+                "datasetSeries": {
+                    "title": _("Dataset Series"),
+                    "icon": "relatedResources.svg",
+                    "properties": [
+                        {"field": "mex:inSeries", "label": _("inSeries.singular")},
+                        {
+                            "field": "mex:inSeriesFirstResource",
+                            "label": _("inSeriesFirstResource.singular"),
+                        },
+                        {
+                            "field": "mex:inSeriesLastResource",
+                            "label": _("inSeriesLastResource.singular"),
+                        },
+                    ],
+                },
             },
-            "variables": {
-                "title": _("Variables"),
-                "icon": "variables.svg",
-                "template": "variables.html",
-                "properties": [
-                    {"field": "mex:usedIn", "is_backwards_linked": True},
-                ],
+            "side_bar": {
+                "access": {
+                    "title": _("Access & Usage Rights"),
+                    "icon": "access.svg",
+                    "properties": [
+                        {
+                            "field": "mex:accessRestriction",
+                            "label": _("accessRestriction.singular"),
+                        },
+                        {
+                            "field": "mex:doi",
+                            "label": _("doi.singular"),
+                            "prefixes": [
+                                "https://dx.doi.org/",
+                                "http://doi.org/",
+                                "https://doi.org/",
+                                "http://dx.doi.org/",
+                            ],
+                        },
+                        {"field": "mex:landingPage", "label": _("landingPage.singular")},
+                        {"field": "mex:license", "label": _("license.singular")},
+                        {"field": "mex:rights", "label": _("rights.singular")},
+                    ],
+                },
+                "files": {
+                    "title": _("Files"),
+                    "icon": "distribution.svg",
+                    "properties": [{"field": "mex:distribution"}],
+                },
+                "variables": {
+                    "title": _("Variables"),
+                    "icon": "variables.svg",
+                    "template": "variables.html",
+                    "properties": [
+                        {"field": "mex:usedIn", "is_backwards_linked": True},
+                    ],
+                },
             },
         },
-    },
-    "activity": {
+        "activity": {
         "label": _("Project"),
         "landing_page": "invenio_app_rdm/records/landing_pages/activity.html",
         "special_fields": {
