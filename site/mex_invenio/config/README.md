@@ -151,7 +151,7 @@ Below is a minimal valid entity configuration block, illustrating all supported 
 UI_SETTINGS = {
     "example_entity": {
         "label": "Example Entity",
-        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html"
+        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html",
         "special_fields": {
             "TITLE": {"field": "mex:title"},
             "DESCRIPTION": {"field": "mex:description"},
