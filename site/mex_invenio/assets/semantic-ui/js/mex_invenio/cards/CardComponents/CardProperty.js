@@ -22,3 +22,13 @@ export const CardProperty = ({
     </div>
   );
 };
+
+export const CardValue = ({
+  children,
+}) => {
+  return (
+    <div className="card-prop-value">
+      {children}
+    </div>
+  );
+};

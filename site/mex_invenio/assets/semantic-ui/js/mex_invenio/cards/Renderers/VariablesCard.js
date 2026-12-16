@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 
-import { CardContainer, ToggleLessAllButton } from "../CardComponents";
+import {
+  CardContainer,
+  CardProperty, CardValue,
+  ToggleLessAllButton
+} from "../CardComponents";
 import { usePreviewBackwardsLinkedQueries } from "../../api";
 import { getDisplayTitle } from "../displayUtils";
 
@@ -42,33 +46,37 @@ export const VariablesCard = ({
       loading={preview.isInitialLoading}
       title={title}
     >
-      {items.map(item => (
-        <p key={item.link_id}>
-          {getDisplayTitle(item.display_value, language)}
-        </p>
-      ))}
+      <CardProperty>
+        <CardValue>
+          {items.map(item => (
+            <p key={item.link_id}>
+              {getDisplayTitle(item.display_value, language)}
+            </p>
+          ))}
 
-      {(preview.data?.has_more || showAll) && (
-        <ToggleLessAllButton
-          disabled={!showAll && !full.data}
-          expanded={showAll}
-          loading={full.isInitialLoading}
-          onToggle={() => setShowAll(previous => !previous)}
-          total={preview.data?.total}
-        />
-      )}
+          {(preview.data?.has_more || showAll) && (
+            <ToggleLessAllButton
+              disabled={!showAll && !full.data}
+              expanded={showAll}
+              loading={full.isInitialLoading}
+              onToggle={() => setShowAll(previous => !previous)}
+              total={preview.data?.total}
+            />
+          )}
+        </CardValue>
 
-      {data?.total > 0 && (
-        <a
-          href={`/search/variables?resource=${encodeURIComponent(mexId)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ui button primary link-like-button"
-          style={{ marginTop: "1rem" }}
-        >
-          {exploreLabel}
-        </a>
-      )}
+        {data?.total > 0 && (
+          <a
+            href={`/search/variables?resource=${encodeURIComponent(mexId)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ui button primary link-like-button"
+            style={{ marginTop: "1rem" }}
+          >
+            {exploreLabel}
+          </a>
+        )}
+      </CardProperty>
     </CardContainer>
   );
 };
