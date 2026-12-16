@@ -25,14 +25,14 @@ export const VariablesCard = ({
   const { preview, full } = usePreviewBackwardsLinkedQueries(
     recordId,
     field,
-    { previewSize: pageSize }
+    {
+      fetchFull: showAll,
+      previewSize: pageSize
+    }
   );
 
-  const data = showAll && full.data
-    ? full.data
-    : preview.data;
-
-  const items = data?.items ?? [];
+  const data = showAll && full.data ? full.data : preview.data;
+const items = data?.items ?? [];
 
   return (
     <CardContainer
@@ -47,7 +47,9 @@ export const VariablesCard = ({
       title={title}
     >
       <CardProperty>
-        <CardValue>
+        <CardValue
+          className="no-scroll-anchor"
+        >
           {items.map(item => (
             <p key={item.link_id}>
               {getDisplayTitle(item.display_value, language)}
@@ -56,9 +58,8 @@ export const VariablesCard = ({
 
           {(preview.data?.has_more || showAll) && (
             <ToggleLessAllButton
-              disabled={!showAll && !full.data}
               expanded={showAll}
-              loading={full.isInitialLoading}
+              loading={showAll && full.isInitialLoading}
               onToggle={() => setShowAll(previous => !previous)}
               total={preview.data?.total}
             />
