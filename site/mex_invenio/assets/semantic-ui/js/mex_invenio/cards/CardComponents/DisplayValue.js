@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useTranslation } from "react-i18next";
 import { Button } from 'semantic-ui-react';
+
 import { getDisplayTitle } from "../displayUtils";
+import { ToggleLessAllButton } from "./ToggleLessAllButton";
 
 const DisplayValues = ({
   language = "en",
   maxVisible = 3,
   values,
 }) => {
+  const { t } = useTranslation();
+
   const items = Array.isArray(values)
     ? values
     : values == null ? [] : [values];
@@ -33,13 +38,11 @@ const DisplayValues = ({
       ))}
 
       {total > maxVisible && (
-        <Button
-          type="button"
-          className="link-like"
-          onClick={() => setShowAll(previous => !previous)}
-        >
-          {showAll ? "Show less ▲" : `Show all (${total}) ▼`}
-        </Button>
+        <ToggleLessAllButton
+          expanded={showAll}
+          onToggle={() => setShowAll(previous => !previous)}
+          total={total}
+        />
       )}
     </div>
   );
