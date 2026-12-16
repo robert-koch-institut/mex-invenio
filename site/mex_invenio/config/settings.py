@@ -430,6 +430,7 @@ UI_SETTINGS = {
             },
             "legal": {
                 "title": _("Legal Basis & Data Provenance"),
+                "template": "react-generic-card.html",
                 "icon": "legal.svg",
                 "properties": [
                     {
@@ -450,6 +451,7 @@ UI_SETTINGS = {
             },
             "processing": {
                 "title": _("Data Collection & Processing"),
+                "template": "react-generic-card.html",
                 "icon": "processing.svg",
                 "properties": [
                     {
@@ -472,6 +474,7 @@ UI_SETTINGS = {
             },
             "quality": {
                 "title": _("Standards & Quality"),
+                "template": "react-generic-card.html",
                 "icon": "quality.svg",
                 "properties": [
                     {"field": "mex:conformsTo", "label": _("conformsTo.singular")},
@@ -506,6 +509,7 @@ UI_SETTINGS = {
             },
             "publication": {
                 "title": _("Related Publications & Further Documentation"),
+                "template": "react-generic-card.html",
                 "icon": "publication.svg",
                 "properties": [
                     {
@@ -520,6 +524,7 @@ UI_SETTINGS = {
             },
             "generatedBy": {
                 "title": _("Zugehörige Projekte"),
+                "template": "react-generic-card.html",
                 "icon": "relatedProjects.svg",
                 "properties": [
                     {"field": "mex:wasGeneratedBy"},
@@ -555,6 +560,7 @@ UI_SETTINGS = {
             },
             "datasetSeries": {
                 "title": _("Dataset Series"),
+                "template": "react-generic-card.html",
                 "icon": "relatedResources.svg",
                 "properties": [
                     {"field": "mex:inSeries", "label": _("inSeries.singular")},

@@ -24,11 +24,16 @@ export const GenericCard = ({
     ...normaliseLinkedRecords(data?.linked_records),
   }
 
+  const missing = !loading && !error && properties.every(
+    ({ field }) => !normalisedValues[field]?.length
+  );
+
   return (
     <CardContainer
       error={error}
       iconSrc={iconSrc}
       loading={loading}
+      missing={missing}
       title={title}
     >
       {properties.map(({ field, label }) => {

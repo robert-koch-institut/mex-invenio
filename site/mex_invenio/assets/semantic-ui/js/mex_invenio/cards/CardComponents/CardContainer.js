@@ -7,6 +7,7 @@ export const CardContainer = ({
   error,
   iconSrc,
   loading = false,
+  missing = false,
   title,
 }) => {
   console.log("EMPTY: %o", empty)
@@ -28,7 +29,7 @@ export const CardContainer = ({
   }, [children, empty, error, loading]);
 
   return (
-    <div className="card">
+    <div className={`card${missing ? " hidden_when_missing" : ""}`}>
       <h3>
         {iconSrc && (
           <img
