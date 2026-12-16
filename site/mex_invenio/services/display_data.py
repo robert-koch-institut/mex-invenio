@@ -178,7 +178,8 @@ class DisplayDataResolver:
             )
             field_values = []
 
-            for linked_record_id in linked_record_ids:
+            # Deduplicate here, as this can be accessed independently now
+            for linked_record_id in dict.fromkeys(linked_record_ids):
                 linked_record = linked_records_map.get(linked_record_id)
 
                 field_value = {
