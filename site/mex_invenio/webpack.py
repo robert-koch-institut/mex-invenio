@@ -44,6 +44,9 @@ theme = WebpackThemeBundle(
     default="semantic-ui",
     themes={
         "semantic-ui": {
+            "dependencies": {
+                "@tanstack/react-query": "^4.0.0",
+            },
             "entry": {
                 "support-record": "./js/mex_invenio/SupportRecordContainer.js",
                 "search_activities": search_activities,

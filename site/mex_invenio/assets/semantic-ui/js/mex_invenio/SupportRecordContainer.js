@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
+
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./api";
+
 import { SupportRecordData } from "./SupportRecordData";
 import I18nWrapper from './I18nWrapper';
 
 // FIXME we are mounting the cards here TEMPORARILY
 import { mountCards } from "./cards";
 
-
-console.log("APP ENTRY LOADED");
 
 // FIXME we are mounting the cards here TEMPORARILY
 mountCards();
@@ -78,6 +80,14 @@ const SupportRecordRoot = () => {
 };
 
 const supportRecordDiv = document.getElementById("support-record");
+
 if (supportRecordDiv) {
-  ReactDOM.render(<I18nWrapper><SupportRecordRoot /></I18nWrapper>, supportRecordDiv);
+  ReactDOM.render(
+    <QueryClientProvider client={queryClient}>
+      <I18nWrapper>
+        <SupportRecordRoot />
+      </I18nWrapper>
+    </QueryClientProvider>,
+    supportRecordDiv
+  );
 }
