@@ -1,47 +1,46 @@
-import { useMexFetch } from "./useMexFetch";
+import { useQuery, useQueries } from "@tanstack/react-query";
+import { recordsClient } from "./recordsClient";
+import { RECORD_DISPLAY_DATA_QUERY_KEY } from "./queryKeys";
 
-export const useBackwardsLinkedRecords = (
+export const BACKWARDS_LINKED_RECORDS_QUERY_KEY = (recordId, field) => [...RECORD_DISPLAY_DATA_QUERY_KEY, "backwards", field]
+
+export const backwardsLinkedRecordsQuery = (
   recordId,
   field,
-  { page = 1, size = 3 } = {}
+  {
+    page = 1,
+    size = 3,
+    allRecords = false,
+  } = {}
 ) => {
-  const endpoint =
-    `/api/records/${encodeURIComponent(recordId)}` +
-    `/display_data/backwards/${encodeURIComponent(field)}` +
-    `?page=${page}&size=${size}`;
+  const params = allRecords ? { all: true } : { page, size };
 
-  const enabled = Boolean(recordId && field);
-
-  // Current implementation
-  return useMexFetch({ endpoint, enabled });
+  return {
+    queryKey: [
+      ...BACKWARDS_LINKED_RECORDS_QUERY_KEY(recordId, field),
+      params,
+    ],
+    queryFn: () =>
+      recordsClient.getBackwardsLinkedRecords(recordId, field, params),
+    enabled: Boolean(recordId && field),
+  };
 };
 
+export const useBackwardsLinkedRecords = (recordId, field, options) =>
+  useQuery(backwardsLinkedRecordsQuery(recordId, field, options));
 
-// TODO: React Query proof of concept
-/*
-const query = useQuery({
-  queryKey: [
-    "backwardsLinkedRecords",
-    recordId,
-    field,
-    page,
-    size
-  ],
-  queryFn: async ({ signal }) => {
-    const response = await fetch(endpoint, { signal });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    return response.json();
-  },
-  enabled
-});
-
-    return {
-        data: query.data,
-        loading: query.isLoading,
-        error: query.error
-    };
-*/
+export const usePreviewBackwardsLinkedQueries = (
+  recordId,
+  field,
+  {
+    previewSize = 3
+  } = {}
+) => {
+  const [preview, full] = useQueries({
+    queries: [
+      backwardsLinkedRecordsQuery(recordId, field, { size: previewSize }),
+      backwardsLinkedRecordsQuery(recordId, field, { allRecords: true }),
+    ],
+  });
+  return { preview, full }
+};

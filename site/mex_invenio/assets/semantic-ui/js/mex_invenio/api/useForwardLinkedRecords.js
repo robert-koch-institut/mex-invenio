@@ -1,10 +1,18 @@
-import { useMexFetch } from "./useMexFetch";
+import { useQuery } from "@tanstack/react-query";
+import { recordsClient } from "./recordsClient";
+import { RECORD_DISPLAY_DATA_QUERY_KEY } from "./queryKeys";
 
-export const useForwardLinkedRecords = (recordId) => {
-  const endpoint =
-    `/api/records/${encodeURIComponent(recordId)}/display_data`;
+export const FORWARD_LINKED_RECORDS_QUERY_KEY = (pid) => [
+  ...RECORD_DISPLAY_DATA_QUERY_KEY(pid),
+  "forward",
+];
 
-  const enabled = Boolean(recordId);
+export const forwardLinkedRecordsQuery = (recordId) => ({
+  queryKey: FORWARD_LINKED_RECORDS_QUERY_KEY(recordId),
+  queryFn: () =>
+    recordsClient.getForwardLinkedRecords(recordId),
+  enabled: Boolean(recordId),
+});
 
-  return useMexFetch({ endpoint, enabled });
-};
+export const useForwardLinkedRecords = (recordId) =>
+  useQuery(forwardLinkedRecordsQuery(recordId));
