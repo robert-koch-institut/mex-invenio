@@ -374,7 +374,6 @@ UI_SETTINGS = {
             "creators": {
                 "title": _("Creators & Contributors"),
                 "icon": "creators.svg",
-                "template": "react-generic-card.html",  # TODO: This is proof of concept that we can render a generic card in React as well.
                 "properties": [
                     {"field": "mex:creator", "label": _("creator.singular")},
                     {"field": "mex:unitInCharge", "label": _("unitInCharge.singular")},
@@ -430,7 +429,6 @@ UI_SETTINGS = {
             },
             "legal": {
                 "title": _("Legal Basis & Data Provenance"),
-                "template": "react-generic-card.html",
                 "icon": "legal.svg",
                 "properties": [
                     {
@@ -451,7 +449,6 @@ UI_SETTINGS = {
             },
             "processing": {
                 "title": _("Data Collection & Processing"),
-                "template": "react-generic-card.html",
                 "icon": "processing.svg",
                 "properties": [
                     {
@@ -474,7 +471,6 @@ UI_SETTINGS = {
             },
             "quality": {
                 "title": _("Standards & Quality"),
-                "template": "react-generic-card.html",
                 "icon": "quality.svg",
                 "properties": [
                     {"field": "mex:conformsTo", "label": _("conformsTo.singular")},
@@ -509,7 +505,6 @@ UI_SETTINGS = {
             },
             "publication": {
                 "title": _("Related Publications & Further Documentation"),
-                "template": "react-generic-card.html",
                 "icon": "publication.svg",
                 "properties": [
                     {
@@ -524,7 +519,6 @@ UI_SETTINGS = {
             },
             "generatedBy": {
                 "title": _("Zugehörige Projekte"),
-                "template": "react-generic-card.html",
                 "icon": "relatedProjects.svg",
                 "properties": [
                     {"field": "mex:wasGeneratedBy"},
@@ -560,7 +554,6 @@ UI_SETTINGS = {
             },
             "datasetSeries": {
                 "title": _("Dataset Series"),
-                "template": "react-generic-card.html",
                 "icon": "relatedResources.svg",
                 "properties": [
                     {"field": "mex:inSeries", "label": _("inSeries.singular")},
@@ -586,7 +579,6 @@ UI_SETTINGS = {
             },
             "access": {
                 "title": _("Access & Usage Rights"),
-                "template": "react-generic-card.html",
                 "icon": "access.svg",
                 "properties": [
                     {
@@ -610,7 +602,6 @@ UI_SETTINGS = {
             },
             "files": {
                 "title": _("Files"),
-                "template": "react-generic-card.html",
                 "icon": "distribution.svg",
                 "properties": [{"field": "mex:distribution"}],
             },
