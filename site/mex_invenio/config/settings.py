@@ -493,13 +493,14 @@ UI_SETTINGS = {
             "methodology": {
                 "title": _("Methodology"),
                 "icon": "methodology.svg",
-                "template": "methodology.html",
                 "properties": [
-                    # overwritten in the template
-                    {"field": "mex:method", "label": _("method.singular")},
+                    {
+                        "field": "mex:method",
+                        "emptyLabel": _("methodNotProvided"),
+                    },
                     {
                         "field": "mex:methodDescription",
-                        "label": _("methodDescription.singular"),
+                        "emptyLabel": _("methodDescriptionNotProvided"),
                     },
                 ],
             },

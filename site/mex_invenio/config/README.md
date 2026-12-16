@@ -133,6 +133,10 @@ Each entry in a properties list defines one metadata field and its display optio
 "properties": [
     {"field": "mex:creator", "label": "Author"},
     {"field": "mex:license", "label": "License"},
+    {
+        "field": "mex:method",
+        "emptyLabel": _("methodNotProvided"),
+    },
 ]
 ```
 
@@ -140,8 +144,11 @@ Key                             |  required  |  Type                  |  Descrip
 --------------------------------|------------|------------------------|----------
 field                           |  ✓         |  str                   |  Metadata field (e.g. `mex:creator`)
 label                           |  -         |  str                   |  Custom UI label to display; if no label is provided, the values will be displayed without a label
+emptyLabel | - | str | Custom message displayed when the field has no values. If omitted, the generic card renderer uses the default "noValueProvided" translation.
 is_backwards_linked             |  -         |  bool                  |  Marks that the field represents a reverse relationship (e.g. record listed as `partOf` another record)
 prefixes                        |  -         |  list[str] (optional)  |  List of recognised URI prefixes for external link values
+
+For generic cards, emptyLabel allows a property to override the default empty message. This does not affect whether the property is hidden when missing. Like label, the message supports translation. Custom card renderers must explicitly implement support for this option.
 
 ### 🧾 Example Configuration Snippet
 

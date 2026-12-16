@@ -36,7 +36,7 @@ export const GenericCard = ({
       missing={missing}
       title={title}
     >
-      {properties.map(({ field, label }) => {
+      {properties.map(({ field, label, emptyLabel: propertyEmptyLabel }) => {
         const items = normalisedValues[field] ?? [];
 
         return (
@@ -53,7 +53,8 @@ export const GenericCard = ({
               />
             ) : (
               <div className="card-prop-value">
-                <i className="muted">{emptyLabel}</i>
+                {/* If the property specifies its own emptyLabel use it, else fallback to main emptyLabel */}
+                <i className="muted">{propertyEmptyLabel ?? emptyLabel}</i>
               </div>
             )}
           </CardProperty>
