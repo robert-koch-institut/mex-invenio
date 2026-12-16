@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "semantic-ui-react";
 
-import { CardContainer } from "../CardComponents";
+import { CardContainer, ToggleLessAllButton } from "../CardComponents";
 import { usePreviewBackwardsLinkedQueries } from "../../api";
 import { getDisplayTitle } from "../displayUtils";
 
@@ -53,17 +53,13 @@ export const VariablesCard = ({
       ))}
 
       {(preview.data?.has_more || showAll) && (
-        <Button
-          type="button"
-          className="link-like"
+        <ToggleLessAllButton
           disabled={!showAll && !full.data}
-          aria-expanded={showAll}
-          onClick={() => setShowAll(previous => !previous)}
-        >
-          {showAll
-            ? `${t("Show less")} ▴`
-            : `${t("Show all")} (${preview.data?.total}) ▾`}
-        </Button>
+          expanded={showAll}
+          loading={full.isInitialLoading}
+          onToggle={() => setShowAll(previous => !previous)}
+          total={preview.data?.total}
+        />
       )}
 
       {data?.total > 0 && (
