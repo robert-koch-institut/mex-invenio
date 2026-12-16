@@ -3,6 +3,10 @@
 import React from "react";
 import ReactDOM from "react-dom";
 
+import { QueryClientProvider } from "@tanstack/react-query";
+
+import { queryClient } from "../api";
+
 import { CardRenderer } from "./Renderers";
 
 export const mountCards = () => {
@@ -10,12 +14,11 @@ export const mountCards = () => {
       // Get the props from the card attributes (from Jinja)
       const props = JSON.parse(element.dataset.props);
 
-        console.log("Mounting card", element.id, props);
-
-        // TODO TBD - do we want to include a React Query provider here (single query context)
         ReactDOM.render(
-            <CardRenderer {...props} />,
-            element
+          <QueryClientProvider client={queryClient}>
+            <CardRenderer {...props} />
+          </QueryClientProvider>,
+          element
         );
     });
 };
