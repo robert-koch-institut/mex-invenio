@@ -1,11 +1,11 @@
-import React from "react";
-
 import { VariablesCard } from "./VariablesCard";
 import { GenericCard } from "./GenericCard";
+import { ContactCard } from "./ContactCard";
 
 const renderers = {
     variables: VariablesCard,
     generic: GenericCard,
+    contact: ContactCard
 };
 
 export const CardRenderer = ({ renderer, ...props }) => {

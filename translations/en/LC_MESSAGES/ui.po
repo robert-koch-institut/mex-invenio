@@ -640,3 +640,6 @@ msgstr "Accessibility"
 #: app_data/pages.yaml
 msgid "imprintPageTitle"
 msgstr "Imprint"
+
+msgid "contactCcReminder"
+msgstr "If you wish to get in touch, please make sure to copy (CC) <email/>"
