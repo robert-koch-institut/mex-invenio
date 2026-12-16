@@ -1,7 +1,4 @@
 import React, { useState } from "react";
-import { useTranslation } from "react-i18next";
-
-import { Button } from "semantic-ui-react";
 
 import { CardContainer, ToggleLessAllButton } from "../CardComponents";
 import { usePreviewBackwardsLinkedQueries } from "../../api";
@@ -19,7 +16,6 @@ export const VariablesCard = ({
   recordId,
   title,
 }) => {
-  const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
 
   const { preview, full } = usePreviewBackwardsLinkedQueries(
