@@ -11,17 +11,17 @@ import { queryClient } from "../api";
 import { CardRenderer } from "./Renderers";
 
 export const mountCards = () => {
-    document.querySelectorAll("[data-mex-card]").forEach(element => {
-      // Get the props from the card attributes (from Jinja)
-      const props = JSON.parse(element.dataset.props);
+  document.querySelectorAll("[data-mex-card]").forEach(element => {
+    // Get the props from the card attributes (from Jinja)
+    const props = JSON.parse(element.dataset.props);
 
-        ReactDOM.render(
-          <QueryClientProvider client={queryClient}>
-            <I18nWrapper>
-              <CardRenderer {...props} />
-            </I18nWrapper>
-          </QueryClientProvider>,
-          element
-        );
-    });
+      ReactDOM.render(
+        <QueryClientProvider client={queryClient}>
+          <I18nWrapper>
+            <CardRenderer {...props} />
+          </I18nWrapper>
+        </QueryClientProvider>,
+        element
+      );
+  });
 };
