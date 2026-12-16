@@ -5,6 +5,7 @@ export const CardContainer = ({
   children,
   empty, // Pass node directly IF empty, otherwise undefined... bit crude but it'll do.
   error,
+  footer,
   iconSrc,
   loading = false,
   missing = false,
@@ -44,6 +45,8 @@ export const CardContainer = ({
       <div className="card-props">
         {renderCardContent()}
       </div>
+
+      {footer}
     </div>
   );
 };

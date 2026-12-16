@@ -743,3 +743,6 @@ msgstr "Barrierefreiheit"
 #: app_data/pages.yaml
 msgid "imprintPageTitle"
 msgstr "Impressum"
+
+msgid "contactCcReminder"
+msgstr "Sollten Sie Kontakt aufnehmen, achten Sie bitte darauf, <email/> in Kopie (CC) zu setzen."

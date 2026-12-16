@@ -571,7 +571,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": _("Contact"),
-                "template": "contact.html",
+                "template": "react-contact.html",
                 "icon": "contact.svg",
                 "properties": [
                     {"field": "mex:contact"},
@@ -728,7 +728,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": _("contact.singular"),
-                "template": "contact.html",
+                "template": "react-contact.html",
                 "icon": "contact.svg",
                 "properties": [
                     {"field": "mex:contact"},

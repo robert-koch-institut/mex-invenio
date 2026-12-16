@@ -8,6 +8,7 @@ const DisplayValues = ({
   language = "en",
   maxVisible = 3,
   values,
+  ValueComponent = DisplayValue
 }) => {
   const items = Array.isArray(values)
     ? values
@@ -15,7 +16,7 @@ const DisplayValues = ({
 
   const [showAll, setShowAll] = useState(false);
 
-  const total = values.length;
+  const total = items.length;
   const visible = showAll ? items : items.slice(0, maxVisible);
 
   return (
@@ -27,7 +28,7 @@ const DisplayValues = ({
       }}
     >
       {visible.map((v, index) => (
-        <DisplayValue
+        <ValueComponent
           key={`display-value=${index}`}
           language={language}
           v={v}
