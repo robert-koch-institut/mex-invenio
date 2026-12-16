@@ -4,6 +4,7 @@ import React from "react";
 import ReactDOM from "react-dom";
 
 import { QueryClientProvider } from "@tanstack/react-query";
+import I18nWrapper from "../I18nWrapper";
 
 import { queryClient } from "../api";
 
@@ -16,7 +17,9 @@ export const mountCards = () => {
 
         ReactDOM.render(
           <QueryClientProvider client={queryClient}>
-            <CardRenderer {...props} />
+            <I18nWrapper>
+              <CardRenderer {...props} />
+            </I18nWrapper>
           </QueryClientProvider>,
           element
         );

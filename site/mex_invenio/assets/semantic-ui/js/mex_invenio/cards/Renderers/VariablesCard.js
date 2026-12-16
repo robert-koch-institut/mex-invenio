@@ -1,6 +1,10 @@
-import React, { useCallback } from "react";
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "semantic-ui-react";
+
 import { CardContainer } from "../CardComponents";
-import { useBackwardsLinkedRecords } from "../../api";
+import { usePreviewBackwardsLinkedQueries } from "../../api";
 import { getDisplayTitle } from "../displayUtils";
 
 // TODO in theory the idea of a CardRenderer with "explore" leading to a search page isn't specific to variables... we could generalise this. That way the renderer TYPE is easy to configure, and we could hand this to another institution almost exactly the same, still allowing for fully custom card renderers. (Might need some sort of loader config)
@@ -11,53 +15,57 @@ export const VariablesCard = ({
   iconSrc,
   language,
   mexId,
-  pageSize,
+  pageSize = 3,
   recordId,
   title,
 }) => {
-  const {
-    data,
-    isInitialLoading: loading,
-    error
-  } = useBackwardsLinkedRecords(
+  const { t } = useTranslation();
+  const [showAll, setShowAll] = useState(false);
+
+  const { preview, full } = usePreviewBackwardsLinkedQueries(
     recordId,
     field,
-    { size: pageSize }
+    { previewSize: pageSize }
   );
 
-  const renderEmpty = useCallback(() => {
-    if (!loading && data?.total === 0) {
-      return <i className="muted">{emptyLabel}</i>
-    }
+  const data = showAll && full.data
+    ? full.data
+    : preview.data;
 
-    return undefined;
-  }, [data, loading]);
+  const items = data?.items ?? [];
 
   return (
     <CardContainer
-      empty={renderEmpty()}
-      error={error}
+      empty={
+        preview.data?.total === 0
+          ? <i className="muted">{emptyLabel}</i>
+          : undefined
+      }
+      error={preview.error}
       iconSrc={iconSrc}
-      loading={loading}
+      loading={preview.isInitialLoading}
       title={title}
     >
-      {data?.items.map(item => (
+      {items.map(item => (
         <p key={item.link_id}>
-            {getDisplayTitle(item.display_value, language)}
+          {getDisplayTitle(item.display_value, language)}
         </p>
       ))}
-      {data?.has_more &&
-        <p key="hasMore_ellipsis">
-          ...
-        </p>
-      }
-      {/* TODO translate this */}
-      <p>
-        Showing {pageSize} of {data?.total} records
-      </p>
-      <p>
-        INSERT SHOW MORE / SHOW ALL HERE
-      </p>
+
+      {(preview.data?.has_more || showAll) && (
+        <Button
+          type="button"
+          className="link-like"
+          disabled={!showAll && !full.data}
+          aria-expanded={showAll}
+          onClick={() => setShowAll(previous => !previous)}
+        >
+          {showAll
+            ? `${t("Show less")} ▴`
+            : `${t("Show all")} (${preview.data?.total}) ▾`}
+        </Button>
+      )}
+
       {data?.total > 0 && (
         <a
           href={`/search/variables?resource=${encodeURIComponent(mexId)}`}
@@ -68,7 +76,7 @@ export const VariablesCard = ({
         >
           {exploreLabel}
         </a>
-    )}
+      )}
     </CardContainer>
   );
 };
