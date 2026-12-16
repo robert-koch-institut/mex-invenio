@@ -586,6 +586,7 @@ UI_SETTINGS = {
             },
             "access": {
                 "title": _("Access & Usage Rights"),
+                "template": "react-generic-card.html",
                 "icon": "access.svg",
                 "properties": [
                     {
@@ -609,6 +610,7 @@ UI_SETTINGS = {
             },
             "files": {
                 "title": _("Files"),
+                "template": "react-generic-card.html",
                 "icon": "distribution.svg",
                 "properties": [{"field": "mex:distribution"}],
             },
