@@ -13,7 +13,11 @@ export const GenericCard = ({
   title,
   values,
 }) => {
-  const { data, loading, error } = useForwardLinkedRecords(recordId);
+  const {
+    data,
+    isInitialLoading: loading,
+    error
+  } = useForwardLinkedRecords(recordId);
 
   const normalisedValues = {
     ...values,

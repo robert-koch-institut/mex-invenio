@@ -2,7 +2,7 @@ import { useQuery, useQueries } from "@tanstack/react-query";
 import { recordsClient } from "./recordsClient";
 import { RECORD_DISPLAY_DATA_QUERY_KEY } from "./queryKeys";
 
-export const BACKWARDS_LINKED_RECORDS_QUERY_KEY = (recordId, field) => [...RECORD_DISPLAY_DATA_QUERY_KEY, "backwards", field]
+export const BACKWARDS_LINKED_RECORDS_QUERY_KEY = (recordId, field) => [...RECORD_DISPLAY_DATA_QUERY_KEY(recordId), "backwards", field]
 
 export const backwardsLinkedRecordsQuery = (
   recordId,

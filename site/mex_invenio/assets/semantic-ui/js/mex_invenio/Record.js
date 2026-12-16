@@ -1,24 +1,22 @@
 import React from "react";
-import { useData } from "./api";
+import { useRecord } from "./api";
 import { DisplayValues } from "./cards";
-import { Table, Header } from 'semantic-ui-react';
-import { useTranslation } from 'react-i18next';
-
+import { Header } from 'semantic-ui-react';
+import { useSmartTranslation } from "./useSmartTranslation";
 
 export const Record = ({ mexId, title }) => {
-  const { t } = useTranslation();
-  const { data, loading, error } = useData(mexId);
+  const {
+    data,
+    isInitialLoading: loading,
+    error
+  } = useRecord(mexId);
+
+  const { t, smartT } = useSmartTranslation(data?.metadata?.["resource_type"]?.id);
 
   if (loading) return <p role="status">Loading… {mexId}</p>;
   if (error) return <p role="alert" style={{ color: "red" }}>Error: {error.message}</p>;
 
   const invenio_id = data.id;
-
-  const smartT = (key) => {
-    const key_without_context = key.replace("mex:", "") + ".singular";
-    const key_with_context = key.replace("mex:", "") + ".singular_" + data["metadata"]["resource_type"]["id"];
-    return t(key_without_context) == key_without_context ? t(key_with_context) : t(key_without_context);
-  }
 
   return (
     <div className="recordContent card card--only-layout">
