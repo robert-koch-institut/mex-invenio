@@ -1,0 +1,14 @@
+{% extends "invenio_app_rdm/records/details/components/cards/react_card.html" %}
+
+{% set card = config.UI_SETTINGS[resource_type][column][card_name] %}
+
+{% set props = {
+    "renderer": "keywords",
+    "iconSrc": url_for('static', filename='icons/' ~ card.icon),
+    "title": _(card.title) | string,
+    "language": current_i18n.language | string,
+    "pageSize": config.get("VALUES_DISPLAYED_DEFAULT", 3),
+    "themes": data.get("mex:theme", []),
+    "keywords": record.custom_fields.get("mex:keyword", []),
+    "showTheme": "mex:theme" in (card.properties | map(attribute="field") | list),
+} %}

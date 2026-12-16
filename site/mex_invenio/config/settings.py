@@ -391,7 +391,7 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Theme & Keywords"),
                 "icon": "theme.svg",
-                "template": "theme_keywords.html",
+                "template": "react-keywords.html",
                 "properties": [
                     # overwritten in the template
                     {"field": "mex:theme"},
@@ -774,7 +774,7 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Keywords"),
                 "icon": "theme.svg",
-                "template": "theme_keywords.html",
+                "template": "react-keywords.html",
                 "properties": [
                     {"field": "mex:keyword"},
                 ],
