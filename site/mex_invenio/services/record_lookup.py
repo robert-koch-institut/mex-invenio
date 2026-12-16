@@ -126,7 +126,8 @@ class MexRecordLookup:
                 )
             )
 
-        return db_query
+        # Ensure we order consistently whether paginating or not
+        return db_query.order_by(source.model_cls.id)
 
     # Split out record getter to call to query with .all()
     def records_by_custom_field(self, source, name, value):
@@ -142,13 +143,9 @@ class MexRecordLookup:
         page=1,
         size=20,
     ) -> Pagination:
-        return (
-            self._query_records_by_custom_field(source, name, value)
-            .order_by(source.model_cls.id)
-            .paginate(
-                page=page,
-                per_page=size,
-                max_per_page=100,
-                error_out=False,
-            )
+        return self._query_records_by_custom_field(source, name, value).paginate(
+            page=page,
+            per_page=size,
+            max_per_page=100,
+            error_out=False,
         )
