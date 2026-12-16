@@ -11,6 +11,10 @@ export const backwardsLinkedRecordsQuery = (
     page = 1,
     size = 3,
     allRecords = false,
+    queryOptions: { // Allow passthrough for react-query options
+      enabled = true,
+      ...queryOptions
+    } = {}
   } = {}
 ) => {
   const params = allRecords ? { all: true } : { page, size };
@@ -22,7 +26,8 @@ export const backwardsLinkedRecordsQuery = (
     ],
     queryFn: () =>
       recordsClient.getBackwardsLinkedRecords(recordId, field, params),
-    enabled: Boolean(recordId && field),
+    enabled: enabled && Boolean(recordId && field),
+    ...queryOptions
   };
 };
 
@@ -33,13 +38,29 @@ export const usePreviewBackwardsLinkedQueries = (
   recordId,
   field,
   {
-    previewSize = 3
+    previewSize = 3,
+    fetchFull = false,
   } = {}
 ) => {
   const [preview, full] = useQueries({
     queries: [
-      backwardsLinkedRecordsQuery(recordId, field, { size: previewSize }),
-      backwardsLinkedRecordsQuery(recordId, field, { allRecords: true }),
+      backwardsLinkedRecordsQuery(
+        recordId,
+        field,
+        {
+          size: previewSize
+        }
+      ),
+      backwardsLinkedRecordsQuery(
+        recordId,
+        field,
+        {
+          allRecords: true,
+          queryOptions: {
+            enabled: fetchFull
+          }
+        }
+      ),
     ],
   });
   return { preview, full }

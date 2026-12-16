@@ -553,6 +553,10 @@ aside {
     }
 }
 
+.no-scroll-anchor {
+  overflow-anchor: none;
+}
+
 .landing_page .hidden_when_missing,
 .landing_page .id-tag.hidden_when_missing,
 .landing_page .card.hidden_when_missing,
