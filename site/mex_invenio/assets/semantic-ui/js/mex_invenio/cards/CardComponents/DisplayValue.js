@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTranslation } from "react-i18next";
 import { Button } from 'semantic-ui-react';
 
 import { getDisplayTitle } from "../displayUtils";
@@ -10,8 +9,6 @@ const DisplayValues = ({
   maxVisible = 3,
   values,
 }) => {
-  const { t } = useTranslation();
-
   const items = Array.isArray(values)
     ? values
     : values == null ? [] : [values];
