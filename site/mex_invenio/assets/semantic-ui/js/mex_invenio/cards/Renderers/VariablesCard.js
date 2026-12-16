@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { CardContainer } from "../CardComponents/CardContainer";
+import { CardContainer } from "../CardComponents";
 import { useBackwardsLinkedRecords } from "../../api";
 import { getDisplayTitle } from "../displayUtils";
 
@@ -15,7 +15,11 @@ export const VariablesCard = ({
   recordId,
   title,
 }) => {
-  const { data, loading, error } = useBackwardsLinkedRecords(
+  const {
+    data,
+    isInitialLoading: loading,
+    error
+  } = useBackwardsLinkedRecords(
     recordId,
     field,
     { size: pageSize }
