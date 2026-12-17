@@ -1,5 +1,7 @@
 import React from "react";
 
+import { Divider } from "semantic-ui-react";
+
 import {
   CardContainer,
   CardSection,
@@ -54,12 +56,6 @@ export const GroupedCard = ({
     >
       {sections.map((section, index) => (
         <React.Fragment key={index}>
-          {index > 0 &&
-            !section.missing &&
-            !sections[index - 1].missing && (
-              <div className="ui divider" />
-            )}
-
           <CardSection
             title={section.title}
             missing={section.missing}
@@ -75,6 +71,13 @@ export const GroupedCard = ({
               />
             ))}
           </CardSection>
+
+          {/* Might seem overly complex, but otherwise we might draw a divider below section 2 when section 3 and 4 are missing. Instead, look at ALL the following sections and determine there's at least one non-missing. */}
+          {!section.missing &&
+            sections.slice(index + 1).some(next => !next.missing) && (
+              <Divider />
+          )}
+
         </React.Fragment>
       ))}
     </CardContainer>
