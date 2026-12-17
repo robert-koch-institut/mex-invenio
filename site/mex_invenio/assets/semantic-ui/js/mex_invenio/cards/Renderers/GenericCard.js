@@ -1,32 +1,37 @@
 import React from "react";
-import { CardContainer, CardProperty, DisplayValues } from "../CardComponents";
-import { useForwardLinkedRecords } from "../../api";
-import { normaliseLinkedRecords } from "../displayUtils";
+
+import {
+  CardContainer,
+  ResolvedCardProperty,
+} from "../CardComponents";
+
+import { useCardData } from "../useCardData";
 
 export const GenericCard = ({
   emptyLabel,
   iconSrc,
   language,
-  pageSize,
+  pageSize = 3,
   properties,
   recordId,
   title,
   values,
 }) => {
   const {
-    data,
-    isInitialLoading: loading,
-    error
-  } = useForwardLinkedRecords(recordId);
+    resolveProperty,
+    loading,
+    error,
+  } = useCardData({
+    recordId,
+    properties,
+    values,
+    pageSize,
+  });
 
-  const normalisedValues = {
-    ...values,
-    ...normaliseLinkedRecords(data?.linked_records),
-  }
+  const resolvedProperties = properties.map(resolveProperty);
 
-  const missing = !loading && !error && properties.every(
-    ({ field }) => !normalisedValues[field]?.length
-  );
+  const missing = !loading && !error &&
+    resolvedProperties.every(property => property.missing);
 
   return (
     <CardContainer
@@ -36,30 +41,16 @@ export const GenericCard = ({
       missing={missing}
       title={title}
     >
-      {properties.map(({ field, label, emptyLabel: propertyEmptyLabel }) => {
-        const items = normalisedValues[field] ?? [];
-
-        return (
-          <CardProperty
-            key={field}
-            label={label}
-            missing={!items.length}
-          >
-            {items.length ? (
-              <DisplayValues
-                values={items}
-                language={language}
-                maxVisible={pageSize}
-              />
-            ) : (
-              <div className="card-prop-value">
-                {/* If the property specifies its own emptyLabel use it, else fallback to main emptyLabel */}
-                <i className="muted">{propertyEmptyLabel ?? emptyLabel}</i>
-              </div>
-            )}
-          </CardProperty>
-        );
-      })}
+      {resolvedProperties.map(property => (
+        <ResolvedCardProperty
+          key={`${property.field}-${Boolean(property.isBackwardsLinked)}`}
+          property={property}
+          emptyLabel={emptyLabel}
+          language={language}
+          pageSize={pageSize}
+          recordId={recordId}
+        />
+      ))}
     </CardContainer>
   );
 };

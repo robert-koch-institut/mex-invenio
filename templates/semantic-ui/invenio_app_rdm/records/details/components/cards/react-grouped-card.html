@@ -1,0 +1,46 @@
+{% extends "invenio_app_rdm/records/details/components/cards/react_card.html" %}
+{% from "invenio_app_rdm/records/macros/mex_detail.html" import smart_translate with context %}
+
+{% set card = config.UI_SETTINGS[resource_type][column][card_name] %}
+
+{% set components = [] %}
+{% set values = {} %}
+
+{% for component in card.components %}
+    {% set properties = [] %}
+
+    {% for prop in component.properties %}
+        {% set context = prop.context | default(resource_type) %}
+        {% set backwards = prop.is_backwards_linked | default(false) %}
+
+        {% set ignored = properties.append({
+            "field": prop.field,
+            "label": smart_translate(context, prop.label) | string if "label" in prop else none,
+            "emptyLabel": _(prop.emptyLabel) | string if "emptyLabel" in prop else none,
+            "isBackwardsLinked": backwards,
+        }) %}
+
+        {% if not backwards %}
+            {% set ignored = values.update({
+                prop.field: data.get(prop.field, [])
+            }) %}
+        {% endif %}
+    {% endfor %}
+
+    {% set ignored = components.append({
+        "title": smart_translate(resource_type, component.title) | string if "title" in component else none,
+        "properties": properties,
+    }) %}
+{% endfor %}
+
+{% set props = {
+    "components": components,
+    "emptyLabel": _("noValueProvided") | string,
+    "iconSrc": url_for('static', filename='icons/' ~ card.icon),
+    "language": current_i18n.language | string,
+    "pageSize": config.get("VALUES_DISPLAYED_DEFAULT", 3),
+    "recordId": record.id,
+    "renderer": "grouped",
+    "title": smart_translate(resource_type, card.title) | string,
+    "values": values,
+} %}

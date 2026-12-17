@@ -2,6 +2,7 @@ import React from "react";
 
 export const CardProperty = ({
   children,
+  className,
   label,
   missing = false,
 }) => {
@@ -9,6 +10,7 @@ export const CardProperty = ({
     "card-props-p",
     !label && "forced-vertical",
     missing && "hidden_when_missing",
+    className
   ].filter(Boolean).join(" ");
 
   return (
@@ -24,10 +26,16 @@ export const CardProperty = ({
 };
 
 export const CardValue = ({
+  className,
   children,
 }) => {
+  const classes = [
+    "card-prop-value",
+    className
+  ].filter(Boolean).join(" ");
+
   return (
-    <div className="card-prop-value">
+    <div className={classes}>
       {children}
     </div>
   );
