@@ -402,13 +402,14 @@ UI_SETTINGS = {
             "coverage": {
                 "title": _("Data Representation & Coverage"),
                 "icon": "coverage.svg",
-                "template": "coverage.html",
+                "template": "react-coverage.html",
                 "properties": [
                     {"field": "mex:temporal", "label": _("temporal.singular")},
                     {"field": "mex:start", "label": _("start.singular")},
                     {"field": "mex:end", "label": _("end.singular")},
                     {"field": "mex:spatial", "label": _("spatial.singular")},
-                    {"field": "fn", "label": _("Typisches Alter")},
+                    # Derived presentation property supplied by CoverageCard
+                    {"field": "typicalAge", "label": _("Typical age")},
                     {
                         "field": "mex:populationCoverage",
                         "label": _("populationCoverage.singular"),
