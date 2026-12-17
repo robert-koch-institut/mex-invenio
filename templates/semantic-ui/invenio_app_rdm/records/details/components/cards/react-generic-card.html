@@ -33,3 +33,5 @@
   "values": values,
   "emptyLabel": _("noValueProvided") | string,
 } %}
+
+{% set ignored = props.update(card_prop_overrides | default({})) %}
