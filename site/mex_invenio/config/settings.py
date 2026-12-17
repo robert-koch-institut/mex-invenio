@@ -607,16 +607,6 @@ UI_SETTINGS = {
                 "icon": "distribution.svg",
                 "properties": [{"field": "mex:distribution"}],
             },
-            # TODO: Put this back or otherwise sort out which wins
-            # "variables": {
-            #     "title": _("Variables"),
-            #     "icon": "variables.svg",
-            #     "template": "variables.html",
-            #     "properties": [
-            #         {"field": "mex:usedIn", "is_backwards_linked": True},
-            #     ],
-            # },
-            # TODO: can have both of these is we rename one to react-variables... however if there isn't one called just "variables" things break. We should look into that, everything should be driven by the config, not backwards
             "variables": {
                 "title": _("Variables"),
                 "icon": "variables.svg",
