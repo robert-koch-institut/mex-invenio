@@ -6,7 +6,7 @@ Run by restore.sh after the database has been restored and the indices recreated
 - creates empty stats indices so record lookups don't warn about missing aliases
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from invenio_access.permissions import system_identity
 from invenio_app.factory import create_app
@@ -24,7 +24,9 @@ with app.app_context():
     for agg in current_stats.aggregations.values():
         event = agg.params["event"]
         suffix = SUPPORTED_INTERVALS[agg.params.get("index_interval", "month")]
-        index = prefix_index(f"stats-{event}-{datetime.utcnow().strftime(suffix)}")
+        index = prefix_index(
+            f"stats-{event}-{datetime.now(tz=timezone.utc).strftime(suffix)}"
+        )
         if not current_search_client.indices.exists(index=index):
             current_search_client.indices.create(index=index)
             print(f"created {index}")
