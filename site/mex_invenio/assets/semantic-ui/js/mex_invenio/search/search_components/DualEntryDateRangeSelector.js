@@ -1,12 +1,285 @@
+// requires: edges
+// requires: edges.util
+// requires: es
 //import {Renderer} from "../../core";
 //import {getParam, htmlID, idSelector, objClosure, styleClasses, on} from "../../utils";
+import i18n from "./../../i18n"
 
-// FIXME: we'd like to retire moment, as the project has announced it has run its course, but that
-// requires some work to unpick
-//import {moment} from "../../../dependencies/moment";
+mex.components.MultiDateRangeEntry = class extends edges.Component {
+    constructor(params) {
+        super(params);
 
-// FIXME: on a related note, we need to retire the jquery daterangepicker too as it depends on
-// moment.  This looks like a viable alternative: https://litepicker.com/
+        ///////////////////////////////////////////////
+        // fields that can be passed in, and their defaults
+
+        // free text to prefix entry boxes with
+        // this.display = getParam(params, "display", false);
+
+        // list of field objects, which provide the field itself, and the display name.  e.g.
+        // [{field : "monitor.rioxxterms:publication_date", display: "Publication Date"}]
+        this.fields = edges.util.getParam(params, "fields", []);
+
+        // map from field name (as in this.field[n].field) to a function which will provide
+        // the earliest allowed date for that field.  e.g.
+        // {"monitor.rioxxterms:publication_date" : earliestDate}
+        this.earliest = edges.util.getParam(params, "earliest", {});
+
+        // map from field name (as in this.field[n].field) to a function which will provide
+        // the latest allowed date for that field.  e.g.
+        // {"monitor.rioxxterms:publication_date" : latestDate}
+        this.latest = edges.util.getParam(params, "latest", {});
+
+        this.autoLookupRange = edges.util.getParam(params, "autoLookupRange", false);
+
+        // category for this component, defaults to "selector"
+        this.category = edges.util.getParam(params, "category", "selector");
+
+        // default earliest date to use in all cases (defaults to start of the unix epoch)
+        this.defaultEarliest = edges.util.getParam(params, "defaultEarliest", new Date(0));
+
+        // default latest date to use in all cases (defaults to now)
+        this.defaultLatest = edges.util.getParam(params, "defaultLatest", new Date());
+
+        // use this to force a latest date, even if the auto lookup on the range is set
+        this.forceLatest = edges.util.getParam(params, "forceLatest", false);
+
+        ///////////////////////////////////////////////
+        // fields used to track internal state
+
+        this.currentField = false;
+        this.fromDate = false;
+        this.toDate = false;
+
+        this.touched = false;
+        this.dateOptions = {};
+    }
+
+    init(edge) {
+        super.init(edge);
+
+        // set the initial field
+        this.currentField = this.fields[0].field;
+
+        // track the last field, for query building purposes
+        this.lastField = false;
+
+        // if required, load the dates once at init
+        if (!this.autoLookupRange) {
+            this.loadDates();
+        } else {
+            if (edge.secondaryQueries === false) {
+                edge.secondaryQueries = {};
+            }
+            edge.secondaryQueries["multidaterange_" + this.id] = this.getSecondaryQueryFunction();
+        }
+    }
+
+    synchronise() {
+        this.currentField = false;
+        this.fromDate = false;
+        this.toDate = false;
+
+        if (this.autoLookupRange) {
+            for (var i = 0; i < this.fields.length; i++) {
+                var field = this.fields[i].field;
+                var agg = this.edge.secondaryResults["multidaterange_" + this.id].aggregation(field);
+
+                var min = this.defaultEarliest;
+                var max = this.defaultLatest;
+
+                let possibleMax = null;
+                for (let j = 0; j < agg.buckets.length; j++) {
+                    let bucket = agg.buckets[j];
+                    if (j === 0) {
+                        min = new Date(bucket.key);
+                    }
+                    possibleMax = new Date(bucket.key);
+                }
+
+                if (possibleMax !== null) {
+                    max = possibleMax;
+                }
+
+                this.dateOptions[field] = {
+                    earliest: min,
+                    latest: max
+                }
+            }
+        }
+
+        for (var i = 0; i < this.fields.length; i++) {
+            var field = this.fields[i].field;
+            var filters = this.edge.currentQuery.listMust(new es.RangeFilter({field: field}));
+            if (filters.length > 0) {
+                this.currentField = field;
+                var filter = filters[0];
+                this.fromDate = filter.gte;
+                this.toDate = filter.lte;
+                if (!this.toDate) { // check both possibilities
+                    this.toDate = filter.lt;
+                }
+            }
+        }
+
+        if (!this.currentField && this.fields.length > 0) {
+            this.currentField = this.fields[0].field;
+        }
+    }
+
+    //////////////////////////////////////////////
+    // functions that can be used to trigger state change
+
+    currentEarliest() {
+        if (!this.currentField) {
+            return false;
+        }
+        if (this.dateOptions[this.currentField]) {
+            return this.dateOptions[this.currentField].earliest;
+        }
+    }
+
+    currentLatest() {
+        if (!this.currentField) {
+            return false;
+        }
+        if (this.dateOptions[this.currentField]) {
+            return this.dateOptions[this.currentField].latest;
+        }
+    }
+
+    changeField(newField) {
+        this.lastField = this.currentField;
+        if (newField !== this.currentField) {
+            this.touched = true;
+            this.currentField = newField;
+        }
+    }
+
+    setFrom(from) {
+        if (from !== this.fromDate) {
+            this.touched = true;
+            this.fromDate = from;
+        }
+    }
+
+    setTo(to) {
+        if (to !== this.toDate) {
+            this.touched = true;
+            this.toDate = to;
+        }
+    }
+
+    triggerSearch() {
+        if (this.touched) {
+            this.touched = false;
+            var nq = this.edge.cloneQuery();
+
+            // remove any old filters managed by this component
+            var removeCount = 0;
+            for (var i = 0; i < this.fields.length; i++) {
+                var fieldName = this.fields[i].field;
+                removeCount += nq.removeMust(new es.RangeFilter({field: fieldName}));
+            }
+
+            // in order to avoid unnecessary searching, check the state of the data and determine
+            // if we need to.
+            // - we need to add a new filter to the query if there is a current field and one/both of from and to dates
+            // - we need to do a search if we removed filters before, or are about to add one
+            var addFilter = this.currentField && (this.toDate || this.fromDate);
+            var doSearch = removeCount > 0 || addFilter;
+
+            // if we're not going to do a search, return
+            if (!doSearch) {
+                return false;
+            }
+
+            // if there's a filter to be added, do that here
+            if (addFilter) {
+                var range = {field: this.currentField};
+                if (this.toDate) {
+                    range["lte"] = this.formatDateForQuery(this.toDate);
+                }
+                if (this.fromDate) {
+                    range["gte"] = this.formatDateForQuery(this.fromDate);
+                }
+                nq.addMust(new es.RangeFilter(range));
+            }
+
+            // push the new query and trigger the search
+            this.edge.pushQuery(nq);
+            this.edge.cycle();
+
+            return true;
+        }
+        return false;
+    }
+
+    formatDateForQuery(date) {
+        let zeroPadder = edges.util.numFormat({zeroPadding: 2})
+        return date.getUTCFullYear() + "-" + zeroPadder(date.getUTCMonth() + 1) + "-" + zeroPadder(date.getUTCDate())
+    }
+
+    loadDates() {
+        for (var i = 0; i < this.fields.length; i++) {
+            var field = this.fields[i].field;
+
+            // start with the default earliest and latest
+            var early = this.defaultEarliest;
+            var late = this.defaultLatest;
+
+            // if specific functions are provided for getting the dates, run them
+            var earlyFn = this.earliest[field];
+            var lateFn = this.latest[field];
+            if (earlyFn) {
+                early = earlyFn();
+            }
+            if (lateFn) {
+                late = lateFn();
+            }
+
+            this.dateOptions[field] = {
+                earliest: early,
+                latest: late
+            }
+        }
+    };
+
+    getSecondaryQueryFunction() {
+        var that = this;
+        return function(edge) {
+            // clone the current query, which will be the basis for the averages query
+            var query = edge.cloneQuery();
+
+            // remove any range constraints
+            for (var i = 0; i < that.fields.length; i++) {
+                var field = that.fields[i];
+                query.removeMust(new es.RangeFilter({field: field.field}));
+            }
+
+            // remove any existing aggregations, we don't need them
+            query.clearAggregations();
+
+            // add the new aggregation(s) which will actually get the data
+            for (var i = 0; i < that.fields.length; i++) {
+                var field = that.fields[i].field;
+                query.addAggregation(
+                    new es.DateHistogramAggregation({
+                        name: field,
+                        field : field,
+                        interval: "year"
+                    })
+                );
+            }
+
+            // finally set the size and from parameters
+            query.size = 0;
+            query.from = 0;
+
+            // return the secondary query
+            return query;
+        }
+    }
+}
 
 mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
     constructor(params) {
@@ -14,9 +287,9 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
 
         ///////////////////////////////////////////////////
         // parameters that can be passed in
-        this.displayName = edges.util.getParam(params, "displayName", "DualEntryDateRangeSelector");
+        this.displayName = edges.util.getParam(params, "displayName", false);
 
-        this.dateFormat = edges.util.getParam(params, "dateFormat", "MMMM D, YYYY");
+        // this.dateFormat = edges.util.getParam(params, "dateFormat", "MMMM D, YYYY");
 
         this.ranges = edges.util.getParam(params, "ranges", false);
 
@@ -27,6 +300,7 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
         this.maxDate = false;
         this.startDate = false;
         this.endDate = false;
+        this.years = [];
 
         ///////////////////
 
@@ -53,10 +327,6 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
         const startId = edges.util.htmlID(this.namespace, "start", this);
         const endId = edges.util.htmlID(this.namespace, "end", this);
 
-        // this.selectId = edges.util.htmlID(this.namespace, dre.id + "_date-type", this);
-        // this.rangeId = edges.util.htmlID(this.namespace, dre.id + "_range", this);
-        // const pluginId = edges.util.htmlID(this.namespace, dre.id + "_plugin", this);
-
         function fieldSelector(dre) {
             function fieldOptions() {
                 let options = "";
@@ -80,23 +350,39 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
             return "";
         }
 
+        let yearOptions = "";
+        for (let year of this.years) {
+            yearOptions += `<option value="${year}">${year}</option>`;
+        }
+
+        let that = this;
+        function headerFrag() {
+            let header = "";
+            if (that.displayName) {
+                header = `<div class="${headerClass}">
+                        <div class="ui grid">
+                            <div class="sixteen wide column search-facets-container">
+                                <h4 class="facet-title">${this.displayName}</h4>
+                            </div>
+                        </div>
+                    </div>`
+            }
+            return header;
+        }
+
         let frag = `
             <div class="ui ${containerClass}" style="margin-bottom: 1rem;">
                 ${fieldSelector(dre)}
-                <div class="${headerClass}">
-                    <div class="ui grid">
-                        <div class="sixteen wide column search-facets-container">
-                            <h4 class="facet-title">${this.displayName}</h4>
-                        </div>
-                    </div>
-                </div>
+                ${headerFrag()}
                 <div class="ui grid ${inputClass}">
                     <div class="sixteen wide column">
                         <div class="range-selector-input-row">
-                            <label for="${startId}">From</label><input type="date" name="${startId}" id="${startId}">
+                            <label for="${startId}">${i18n.t("From")}</label>
+                            <select name="${startId}" id="${startId}">${yearOptions}</select>
                         </div>
                         <div class="range-selector-input-row">
-                        <label for="${endId}">To</label><input type="date" name="${endId}" id="${endId}">
+                            <label for="${endId}">${i18n.t("To")}</label>
+                            <select name="${endId}" id="${endId}">${yearOptions}</select>
                         </div>
                     </div>
                 </div>
@@ -105,38 +391,7 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
 
         dre.context.html(frag);
 
-        // var selectIdSelector = edges.util.idSelector(this.namespace, dre.id + "_date-type", this);
-        // var rangeIdSelector = edges.util.idSelector(this.namespace, dre.id + "_range", this);
-
-        // this.selectJq = dre.jq(selectIdSelector);
-        // this.rangeJq = dre.jq(rangeIdSelector);
-        //
-        // var cb = edges.util.objClosure(this, "updateDateRange", ["start", "end"]);
-        // var props = {
-        //     locale: {
-        //         format: "DD/MM/YYYY"
-        //     },
-        //     opens: "left"
-        // };
-        // if (this.ranges) {
-        //     props["ranges"] = this.ranges;
-        // }
-        //
-        // // clear out any old version of the plugin, as these are appended to the document
-        // // and not kept within the div controlled by this renderer
-        // var pluginSelector = edges.util.idSelector(this.namespace, dre.id + "_plugin", this);
-        // $(pluginSelector).remove();
-        //
-        // this.rangeJq.daterangepicker(props, cb);
-        // this.drp = this.rangeJq.data("daterangepicker");
-        // this.drp.container.attr("id", pluginId).addClass("show-calendar");
-
         this.prepDates();
-
-        // if (this.useSelect2) {
-        //     this.selectJq.select2();
-        // }
-        // edges.on(selectIdSelector, "change", this, "typeChanged");
 
         const startSelector = edges.util.idSelector(this.namespace, "start", this);
         const endSelector = edges.util.idSelector(this.namespace, "end", this);
@@ -147,17 +402,48 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
     dateRangeDisplay() {
         let startSelector = edges.util.idSelector(this.namespace, "start", this);
         let endSelector = edges.util.idSelector(this.namespace, "end", this);
-        this.component.jq(startSelector).val(this._bigEndDate(this.startDate));
-        this.component.jq(endSelector).val(this._bigEndDate(this.endDate));
+        let $ss = this.component.jq(startSelector);
+        let $es = this.component.jq(endSelector);
+
+        let yearOptions = "";
+        for (let year of this.years) {
+            yearOptions += `<option value="${year}">${year}</option>`;
+        }
+
+        $ss.html(yearOptions);
+        $es.html(yearOptions);
+
+        $ss.val(this.startDate.getUTCFullYear());
+
+        // just in case this is a start of the year date
+        const oneSecondEarlier = new Date(this.endDate.getTime() - 1000);
+        $es.val(oneSecondEarlier.getUTCFullYear());
     }
 
-    _toDate(s) {
-        // for now we assume that the input field gives us a date in a predictable format
+    _toStartDate(year) {
+        let s = `${year}-01-01T00:00:00.000Z`;
+        return new Date(s);
+    }
+
+    _toEndDate(year) {
+        let s = `${year}-12-31T23:59:59.999Z`;
         return new Date(s);
     }
 
     _bigEndDate(date) {
         return `${date.getUTCFullYear()}-${(date.getUTCMonth() + 1).toString().padStart(2, "0")}-${date.getUTCDate().toString().padStart(2, "0")}`;
+    }
+
+    _yearsInRange(startDate, endDate) {
+        const startYear = startDate.getUTCFullYear();
+        const endYear = endDate.getUTCFullYear();
+        const years = [];
+
+        for (let year = startYear; year <= endYear; year++) {
+            years.push(year);
+        }
+
+        return years;
     }
 
     rangeChanged(element) {
@@ -167,12 +453,12 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
         let newEnd = this.component.jq(endSelector).val();
 
         if (newStart) {
-            newStart = this._toDate(newStart);
+            newStart = this._toStartDate(newStart);
         } else {
             newStart = this.component.defaultEarliest;
         }
         if (newEnd) {
-            newEnd = this._toDate(newEnd);
+            newEnd = this._toEndDate(newEnd);
         } else {
             newEnd = this.component.defaultLatest;
         }
@@ -267,6 +553,12 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
         }
 
         if (fr) {
+            // annoying hack because the component isn't consistent
+            if (typeof fr === "string") {
+                if (!(fr.includes("-"))) {
+                    fr = new Date(parseInt(fr))
+                }
+            }
             fr = new Date(fr)
             // if from lies before the min date, extend the min range
             if (fr < this.minDate) {
@@ -279,6 +571,12 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
             this.startDate = fr;
         }
         if (to) {
+            // annoying hack because the component isn't consistent
+            if (typeof to === "string") {
+                if (!(to.includes("-"))) {
+                    to = new Date(parseInt(to))
+                }
+            }
             to = new Date(to)
             // if to lies before the min date, extend the min range
             if (to < this.minDate) {
@@ -290,6 +588,8 @@ mex.renderers.DualEntryDateRangeSelector = class extends edges.Renderer {
             }
             this.endDate = to;
         }
+
+        this.years = this._yearsInRange(this.minDate, this.maxDate);
 
         this.dateRangeDisplay();
     }
