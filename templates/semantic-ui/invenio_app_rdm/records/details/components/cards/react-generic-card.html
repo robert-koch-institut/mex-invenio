@@ -1,6 +1,6 @@
 {# Extend the react-card, iterating over the properties to use smart_translate. TODO: We should look into what smart translate does later. #}
 
-{% extends "invenio_app_rdm/records/details/components/cards/react_card.html" %}
+{% extends "invenio_app_rdm/records/details/components/cards/react-card.html" %}
 {% from "invenio_app_rdm/records/macros/mex_detail.html" import smart_translate with context %}
 
 {% set card = config.UI_SETTINGS[resource_type][column][card_name] %}
