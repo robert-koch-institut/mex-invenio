@@ -743,3 +743,6 @@ msgstr "Barrierefreiheit"
 #: app_data/pages.yaml
 msgid "imprintPageTitle"
 msgstr "Impressum"
+
+msgid "belongsTo"
+msgstr "Zugehörige Variablengruppen"

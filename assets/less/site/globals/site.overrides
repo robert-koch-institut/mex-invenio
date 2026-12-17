@@ -7,6 +7,16 @@ body {
     background: @lightBackground;
 }
 
+#downloadable_files_link {
+    display: none;
+}
+
+body:has(.search_page--bibliographicresource, .landing_page--bibliographicresource) {
+    #downloadable_files_link {
+        display: flex;
+    }
+}
+
 .muted {
     flex-shrink: 0;
     color: @mutedTextColor;
