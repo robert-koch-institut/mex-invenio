@@ -4,6 +4,8 @@ export const CardProperty = ({
   children,
   className,
   label,
+  labelClassName,
+  LabelTag = "p",
   missing = false,
 }) => {
   const classes = [
@@ -13,29 +15,18 @@ export const CardProperty = ({
     className
   ].filter(Boolean).join(" ");
 
-  return (
-    <div className={classes}>
-      {label && (
-        <p className="card-prop-label" title={label}>
-          {label}
-        </p>
-      )}
-      {children}
-    </div>
-  );
-};
-
-export const CardValue = ({
-  className,
-  children,
-}) => {
-  const classes = [
-    "card-prop-value",
-    className
+  const labelClasses = [
+    "card-prop-label",
+    labelClassName,
   ].filter(Boolean).join(" ");
 
   return (
     <div className={classes}>
+      {label && (
+        <LabelTag className={labelClasses} title={label}>
+          {label}
+        </LabelTag>
+      )}
       {children}
     </div>
   );

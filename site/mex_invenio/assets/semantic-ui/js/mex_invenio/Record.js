@@ -1,6 +1,6 @@
 import React from "react";
 import { useRecord } from "./api";
-import { DisplayValues } from "./cards";
+import { CardProperties, CardProperty, DisplayValues } from "./cards";
 import { Header } from 'semantic-ui-react';
 import { useSmartTranslation } from "./useSmartTranslation";
 
@@ -26,18 +26,21 @@ export const Record = ({ mexId, title }) => {
       </p>
 
       <Header as="h3">{t(title)}</Header>
-      <div className="card-props">
+      <CardProperties>
         {Object.entries(data.normalised)
           .filter(([key]) => key !== "backwards_linked" && key !== "mex:identifier")
           .map(([key, value]) => (
-            <div key={key} className="row card-props-p" verticalAlign="top">
-              <div className="key card-prop-label" style={{ overflowWrap: "break-word"}}>
-                {smartT(key)}
-              </div>
+            <CardProperty
+              key={key}
+              className="row"
+              LabelTag="div"
+              labelClassName="key"
+              label={smartT(key)}
+            >
               <DisplayValues values={value} />
-            </div>
+            </CardProperty>
           ))}
-      </div>
+      </CardProperties>
     </div>
   );
 };

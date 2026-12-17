@@ -2,9 +2,9 @@ import React, { useState } from "react";
 
 import { useBackwardsLinkedRecords } from "../../api";
 import { normaliseLinkedRecord } from "../displayUtils";
-import { CardValue } from "./CardProperty";
 import { DisplayValue } from "./DisplayValue";
 import { ToggleLessAllButton } from "./ToggleLessAllButton";
+import { CardValue } from "./CardPrimitives";
 
 // Generalisation of the "simple" part of VariableCard, without the explore button
 export const BackwardsDisplayValues = ({
