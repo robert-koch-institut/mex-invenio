@@ -331,7 +331,7 @@ class HighlightParamsInterpreter(ParamInterpreter):
             )
         elif isinstance(params.get("resource_type"), list):
             search = search.highlight(
-                ALT_TITLE,
+                ALTERNATIVE_TITLE,
                 DESCRIPTION,
                 ABSTRACT,
                 TITLE,
@@ -347,7 +347,7 @@ class HighlightParamsInterpreter(ParamInterpreter):
             )
         else:
             search = search.highlight(
-                ALT_TITLE,
+                ALTERNATIVE_TITLE,
                 DESCRIPTION,
                 ABSTRACT,
                 TITLE,
@@ -398,7 +398,7 @@ class BoostingParamsInterpreter(ParamInterpreter):
         "custom_fields.mex:abstract.value",
         "custom_fields.mex:shortName.value",
         "custom_fields.mex:documentation.title",
-        ALT_TITLE,
+        ALTERNATIVE_TITLE,
         "custom_fields.mex:label.value",
         "custom_fields.mex:valueSet",
         "custom_fields.mex:dataType",
