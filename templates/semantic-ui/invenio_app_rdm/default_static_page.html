@@ -1,0 +1,20 @@
+{#
+  Override of invenio_app_rdm/default_static_page.html (unchanged in v13 and v14).
+
+  Static pages are stored once per language, but every language gets the same
+  title from app_data/pages.yaml. The titles are message IDs, so translate them
+  here. A title edited into plain text in the admin panel is shown as it is.
+#}
+{% extends config.PAGES_BASE_TEMPLATE %}
+
+{% set title = _(page.title) %}
+{% block page_body %}
+<div class="ui container rel-mt-2">
+    <div class="row">
+          <div class="col-xs-12 rich-input-content">
+            <h1>{{ title|safe }}</h1>
+            {% block content %}{{ page.content|safe }}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
