@@ -357,7 +357,7 @@ UI_SETTINGS = {
                     ],
                 },
             },
-            "ALT_TITLE": {"field": "mex:alternativeTitle"},
+            "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "DESCRIPTION": {"field": "mex:description"},
             "LANGUAGE": {"field": "mex:language"},
             "MODIFIED": {"field": "mex:modified"},
@@ -617,7 +617,7 @@ UI_SETTINGS = {
     "activity": {
         "label": _("Project"),
         "special_fields": {
-            "ALT_TITLE": {"field": "mex:alternativeTitle"},
+            "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "ACTIVITY_TYPE": {"field": "mex:activityType"},
             "ABSTRACT": {"field": "mex:abstract"},
             "TITLE": {"field": "mex:title"},
@@ -739,10 +739,10 @@ UI_SETTINGS = {
                     ],
                 },
             },
-            "ALT_TITLE": {"field": "mex:alternativeTitle"},
+            "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "LANGUAGE": {"field": "mex:language"},
             "ABSTRACT": {"field": "mex:abstract"},
-            "BIBLIOGRAPHICRESOURCE_TYPE": {"field": "mex:bibliographicResourceType"},
+            "BIBLIOGRAPHIC_RESOURCE_TYPE": {"field": "mex:bibliographicResourceType"},
             "ISSUED": {"field": "mex:issued"},
             "TITLE": {"field": "mex:title"},
         },
@@ -1016,20 +1016,10 @@ VALUES_DISPLAYED_DEFAULT = 3
 
 APP_RDM_PAGES = {
     "about": "/about",
-    "about-en": "/about/en",
-    "about-de": "/about/de",
     "imprint": "/imprint",
-    "imprint-en": "/imprint/en",
-    "imprint-de": "/imprint/de",
     "accessibility": "/accessibility",
-    "accessibility-en": "/accessibility/en",
-    "accessibility-de": "/accessibility/de",
     "contact": "/contact",
-    "contact-en": "/contact/en",
-    "contact-de": "/contact/de",
     "dataprivacy": "/data-privacy",
-    "dataprivacy-en": "/data-privacy/en",
-    "dataprivacy-de": "/data-privacy/de",
 }
 
 
