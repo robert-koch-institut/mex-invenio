@@ -2156,7 +2156,7 @@ mex.renderers.CompactSelectedRecords = class extends mex.renderers.SelectedRecor
             );
 
             let lang = mex.state.lang;
-            let vgField = lang === "en" ? mex.constants.VARIABLE_GROUPS_EN : mex.constants.VARIABLE_GROUPS_EN;
+            let vgField = lang === "en" ? mex.constants.VARIABLE_GROUPS_EN : mex.constants.VARIABLE_GROUPS_DE;
             let vgs = edges.util.pathValue(vgField, record, []);
 
             let vgFrag = "";
@@ -5215,7 +5215,7 @@ mex.renderers.VariablesResults = class extends edges.Renderer {
         let detailFrag = i18n.t("No additional details");
         if (desc || codingFrag || groupFrag || dataType) {
             detailFrag = `
-                    ${desc && `<div class="${expandedRowClass}--details ${expandedRowClass}--desc">${desc}</p>`}
+                    ${desc && `<div class="${expandedRowClass}--details ${expandedRowClass}--desc">${desc}</div>`}
                     ${resourceFrag && `<div class="${expandedRowClass}--details ${expandedRowClass}--resource"><span class="attribute-label">${i18n.t("Data Source")}</span>:${resourceFrag}</div>`}
                     ${groupFrag && `<div class="${expandedRowClass}--details ${expandedRowClass}--group"><span class="attribute-label">${i18n.t("Variable Group")}:</span> ${groupFrag}</div>`}
                     ${dataType && `<div class="${expandedRowClass}--details ${expandedRowClass}--datatype"><span class="attribute-label">${i18n.t("Data type")}:</span> ${dataType}</div>`}
@@ -5599,18 +5599,20 @@ mex.renderers.GlobalResults = class extends edges.Renderer {
         }
 
         function groupMacro(groups) {
-            let groupFrag = "";
-            if (groups && groups.length > 0) {
-                groupFrag = `<div class="groups-list">
-                    <span class="label">${i18n.t("belongsTo")}</span>:
-                    <span>${groups.map((g) => g.value).join(", ")}</span>`;
+            // groups whose title could not be found have an empty value
+            const titles = groups.map((g) => g.value).filter((title) => title);
+            if (titles.length === 0) {
+                return "";
             }
-            if (groupFrag) {
-                return `<div class="description">
-                            ${groupFrag}
-                        </div>`
-            }
-            return "";
+            const groupLabel = titles.length === 1
+                ? i18n.t("belongsTo.singular_variable")
+                : i18n.t("belongsTo.singular_variable_plural");
+            return `<div class="description">
+                        <div class="groups-list">
+                            <span class="label">${groupLabel}:</span>
+                            <span>${titles.join(", ")}</span>
+                        </div>
+                    </div>`;
         }
 
         function description(desc) {
