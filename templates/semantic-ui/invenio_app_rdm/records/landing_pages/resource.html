@@ -1,9 +1,6 @@
 {% extends "invenio_app_rdm/records/landing_pages/core_landing_page.html" -%}
 
-{% block variables %}
-    {% set resource_type = "resource" %}
-{% endblock %}
-
+{% set resource_type = "resource" %}
 {%- block toptags -%}
     <section id="record-tags" class="rel-mt-1" aria-label="{{ _('Record tags') }}">
         <div class="tags top-tags">
