@@ -1,8 +1,8 @@
 import React from "react";
 
-import { CardProperty, CardValue } from "./CardProperty";
 import { DisplayValues } from "./DisplayValue";
 import { BackwardsDisplayValues } from "./BackwardsDisplayValues";
+import { CardProperty, CardValue } from "./CardPrimitives";
 
 export const ResolvedCardProperty = ({
   property,

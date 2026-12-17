@@ -319,6 +319,11 @@ code {
     }
 }
 
+// Minor style override for parity, would prefer this be in the bundle
+.recordContent .card-prop-label {
+    overflow-wrap: break-word;
+}
+
 .record-cards {
     display: flex;
     flex-wrap: wrap;
