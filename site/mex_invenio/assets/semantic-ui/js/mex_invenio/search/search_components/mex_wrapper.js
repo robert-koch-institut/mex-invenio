@@ -83,7 +83,7 @@ mex.MexRecord = class {
     }
 
     get alternativeTitle() {
-        return this._highlighedLangValue(mex.constants.ALT_TITLE, mex.constants.ALT_TITLE_CONTAINER, "");
+        return this._highlighedLangValue(mex.constants.ALTERNATIVE_TITLE, mex.constants.ALTERNATIVE_TITLE_CONTAINER, "");
     }
 
     get subtitle() {
