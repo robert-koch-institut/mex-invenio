@@ -91,3 +91,13 @@
 @selectBorder: @inputBorder;
 @selectionBorder: @inputBorder;
 @versionActiveColor: @highlightBackground;
+
+@date-toggle-background: @white;
+@date-toggle-border: @rki-blue-80;
+@date-toggle-text: @blackTextColor;
+@date-toggle-hover: @rki-blue-80;
+@date-toggle-selected: @inputBorder;
+@date-toggle-selected-text: #fff;
+@date-toggle-focus: @rki-blue;
+@date-toggle-track: @rki-dark-blue;
+@date-toggle-dot: @rki-dark-blue;
