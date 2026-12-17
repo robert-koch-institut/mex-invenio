@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from flask import g
+from flask import current_app, g
 from invenio_pidstore.errors import PIDDoesNotExistError
 from invenio_rdm_records.proxies import current_rdm_records_service
 
@@ -49,3 +49,12 @@ def _get_record_by_mex_id(mex_id):
 
         return results[0] if results else None
     return results
+
+
+def has_landing_page(record_type: str | None) -> bool:
+    """Does entity type have landing_page configured in UI_SETTINGS?"""
+    return bool(
+        current_app.config.get("UI_SETTINGS", {})
+        .get(record_type, {})
+        .get("landing_page")
+    )

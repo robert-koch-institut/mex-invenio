@@ -342,6 +342,7 @@ ACCESS_COLOR_MAP = {"restricted": "#ecb9bd", "open": "#cde0c1"}
 UI_SETTINGS = {
     "resource": {
         "label": _("Data Source/Dataset"),
+        "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
         "special_fields": {
             "RESOURCE_TYPE_SPECIFIC": {"field": "mex:resourceTypeSpecific"},
             "RESOURCE_TYPE_GENERAL": {"field": "mex:resourceTypeGeneral"},
@@ -616,6 +617,7 @@ UI_SETTINGS = {
     },
     "activity": {
         "label": _("Project"),
+        "landing_page": "invenio_app_rdm/records/landing_pages/activity.html",
         "special_fields": {
             "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "ACTIVITY_TYPE": {"field": "mex:activityType"},
@@ -726,6 +728,7 @@ UI_SETTINGS = {
     },
     "bibliographicresource": {
         "label": _("Publication"),
+        "landing_page": "invenio_app_rdm/records/landing_pages/bibliographicresource.html",
         "special_fields": {
             "CREATED": {"field": "mex:created"},
             "ACCESS_RESTRICTION": {
@@ -872,7 +875,7 @@ UI_SETTINGS = {
         },
     },
     "contact": {
-        "fields": [{"field": "mex:orcidId", "prefixes": ["https://orcid.org/"]}]
+        "fields": [{"field": "mex:orcidId", "prefixes": ["https://orcid.org/"]}],
     },
     "organization": {
         "fields": [
@@ -894,7 +897,7 @@ UI_SETTINGS = {
         "fields": [
             {"field": "mex:isniId", "prefixes": ["https://isni.org/isni/"]},
             {"field": "mex:orcidId", "prefixes": ["https://orcid.org/"]},
-        ]
+        ],
     },
 }
 

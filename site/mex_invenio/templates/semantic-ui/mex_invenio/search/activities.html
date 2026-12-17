@@ -1,33 +1,31 @@
 {%- extends config.BASE_TEMPLATE %}
 
 {% block page_body %}
-<div id="search-page" class="ui container search_page">
+  <div id="search-page" class="ui container search_page">
     <section class="banner banner-activity">
-        <small>{{ _("searchOur") }}</small>
-        <h1>{{_('Projects')}}</h1>
+      <small>{{ _("searchOur") }}</small>
+      <h1>{{_('Projects')}}</h1>
     </section>
     {% block root_section %}
-    <div id="root-container" class="panel-body">
+      <div id="root-container" class="panel-body">
         <div id="edge-container"></div>
-    </div>
+      </div>
     {% endblock %}
-</div>
+  </div>
 
 {% endblock %}
 
 {% block javascript %}
-{{ super() }}
-<script>
-    window.APP_CONFIG = {current_lang: "{{current_i18n.language}}"}
-</script>
-{{ webpack['search_activities.js'] }}
+  {% include "mex_invenio/includes/app_config.html" %}
+  {{ super() }}
+  {{ webpack['search_activities.js'] }}
 
-<script>
+  <script>
     window.mex = window.mex || {};
     window.mex.VOCABULARY = {{ config.get("PREF_LABELS", {}) | tojson | safe }};
     window.mex.state = mex.state || {};
     window.mex.state.lang = "{{ current_i18n.language }}"
     document.title = "MEx: Projects"
-</script>
+  </script>
 
 {% endblock %}
