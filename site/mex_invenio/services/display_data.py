@@ -1,3 +1,5 @@
+from typing import Any
+
 from flask import current_app
 
 from mex_invenio.record.utils import has_landing_page
@@ -5,7 +7,10 @@ from mex_invenio.services.record_lookup import MexRecordLookup, normalize_displa
 
 
 class DisplayDataResolver:
-    def __init__(self, record_lookup=None) -> None:
+    def __init__(
+        self,
+        record_lookup=None,
+    ) -> None:
         self.record_lookup = (
             record_lookup if record_lookup is not None else MexRecordLookup()
         )
@@ -55,7 +60,46 @@ class DisplayDataResolver:
         *,
         page=1,
         size=20,
+        # If this is true, ignore pagination and return everything, here for parity with old landing page.
+        all_records=False,
     ):
+        mex_id = self._validate_backwards_relationship(record, field)
+
+        if all_records:
+            records = self.record_lookup.records_by_custom_field(record, field, mex_id)
+
+            total = len(records)
+            output_page = 1
+            output_size = total
+            pages = 1 if total else 0
+            has_more = False
+        else:
+            pagination = self.record_lookup.paginated_records_by_custom_field(
+                record,
+                field,
+                mex_id,
+                page=page,
+                size=size,
+            )
+
+            records = pagination.items
+            total = pagination.total
+            output_page = pagination.page
+            output_size = pagination.per_page
+            pages = pagination.pages
+            has_more = pagination.has_next
+
+        return {
+            "items": self._format_backward_records(records),
+            "total": total,
+            "page": output_page,
+            "size": output_size,
+            "pages": pages,
+            "has_more": has_more,
+        }
+
+    # Helper method extracting the validation that a particular field is valid as a backwards linked field, and returning the resolved/validated mex_id
+    def _validate_backwards_relationship(self, record, field):
         mex_id = record.get("custom_fields", {}).get("mex:identifier")
 
         record_type = record.get("metadata", {}).get("resource_type", {}).get("id")
@@ -81,26 +125,11 @@ class DisplayDataResolver:
             error_string = "Record has no MEx identifier"
             raise ValueError(error_string)
 
-        pagination = self.record_lookup.paginated_records_by_custom_field(
-            record,
-            field,
-            mex_id,
-            page=page,
-            size=size,
-        )
+        return mex_id
 
-        return {
-            "items": self._format_backward_records(pagination.items),
-            "total": pagination.total,
-            "page": pagination.page,
-            "size": pagination.per_page,
-            "pages": pagination.pages,
-            "has_more": pagination.has_next,
-        }
-
-    def _get_linked_records(self, record):
+    def _get_linked_records(self, record) -> dict[str, list[dict[str, Any]]]:
         """Get forward-linked records for a record during dumping."""
-        records_fields = {}
+        records_fields: dict[str, list[dict[str, Any]]] = {}
         cf = record.get("custom_fields", {})
         record_type = record.get("metadata", {}).get("resource_type", {}).get("id", "")
         linked_record_ids = []
@@ -129,7 +158,7 @@ class DisplayDataResolver:
             record, unique_linked_ids
         )
         # print("linked_records: ", linked_records)
-        linked_records_map = {}
+        linked_records_map: dict[str, dict[str, Any]] = {}
         for r in linked_records:
             mex_id = r.json.get("custom_fields", {}).get("mex:identifier")
             if mex_id:
@@ -150,14 +179,13 @@ class DisplayDataResolver:
             field_values = []
 
             for linked_record_id in linked_record_ids:
-                display_value = False
                 linked_record = linked_records_map.get(linked_record_id)
 
                 field_value = {
                     "link_id": linked_record_id,
                 }
 
-                if linked_record:
+                if linked_record is not None:
                     record_type = (
                         linked_record.get("metadata", {})
                         .get("resource_type", {})
@@ -168,17 +196,9 @@ class DisplayDataResolver:
                         field_value["core"] = record_type
 
                     # Try to find display value from props
-                    if "TITLE_FIELDS" not in current_app.config:
-                        # log.append(
-                        #    "I don't know which fields are the titles; returning not changed."
-                        # )
-                        return records_fields
-                    for title_field in current_app.config.get("TITLE_FIELDS", []):
-                        if title_field in linked_record.get("custom_fields", {}):
-                            display_value = linked_record["custom_fields"][title_field]
-                            break
-                    if not display_value:
-                        display_value = [{"value": linked_record_id}]
+                    display_value = (
+                        self._get_record_title(linked_record) or linked_record_id
+                    )
                 else:
                     display_value = [
                         {
@@ -221,40 +241,33 @@ class DisplayDataResolver:
 
     # Format backwards linked records (allowing for separate pagination)
     def _format_backward_records(self, linked_records):
-        field_values = []
+        return [self._format_backward_record(record) for record in linked_records]
 
-        for r in linked_records:
-            display_value = None
-            record_json = r.json if hasattr(r, "json") else r
+    def _format_backward_record(self, record):
+        record_json = record.json if hasattr(record, "json") else record
 
-            record_type = (
-                record_json.get("metadata", {}).get("resource_type", {}).get("id")
-            )
+        record_type = record_json.get("metadata", {}).get("resource_type", {}).get("id")
 
-            record_core = record_type if has_landing_page(record_type) else ""
+        record_core = record_type if has_landing_page(record_type) else ""
+        identifier = record_json.get("custom_fields", {}).get("mex:identifier")
 
-            identifier = record_json.get("custom_fields", {}).get("mex:identifier")
+        record_title = self._get_record_title(record_json)
+        display_value = record_title or identifier or "Unknown"
 
-            for f in current_app.config.get("TITLE_FIELDS", []):
-                display_value = record_json.get("custom_fields", {}).get(f)
+        return {
+            "link_id": identifier,
+            "display_value": normalize_display_value(display_value),
+            "core": record_core,
+        }
 
-                if display_value:
-                    field_values.append(
-                        {
-                            "link_id": identifier,
-                            "display_value": normalize_display_value(display_value),
-                            "core": record_core,
-                        }
-                    )
-                    break
+    # Return the first configured title field from configured title fields
+    def _get_record_title(self, record_json):
+        custom_fields = record_json.get("custom_fields", {})
 
-            if display_value is None:
-                field_values.append(
-                    {
-                        "link_id": identifier,
-                        "display_value": [{"value": identifier or "Unknown"}],
-                        "core": record_core,
-                    }
-                )
+        for field in current_app.config.get("TITLE_FIELDS", []):
+            value = custom_fields.get(field)
 
-        return field_values
+            if value:
+                return value
+
+        return None
