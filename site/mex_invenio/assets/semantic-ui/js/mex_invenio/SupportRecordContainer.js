@@ -18,6 +18,9 @@ const SupportRecordRoot = () => {
   const initialId =
     document.getElementById("support-record")?.dataset.recordId || null;
 
+  // Return focus to the trigger element on close
+  const returnFocusRef = useRef(null);
+
   const [recordId, setRecordId] = useState(initialId);
   const [recordTitle, setRecordTitle] = useState("");
   const [open, setOpen] = useState(false);
@@ -27,6 +30,8 @@ const SupportRecordRoot = () => {
   useEffect(() => {
     const handler = (event) => {
       const { mex_id, combined_title } = event.detail;
+
+      if (!open) returnFocusRef.current = document.activeElement;
 
       if (open && recordId) {
         historyStack.current.push({
@@ -47,12 +52,14 @@ const SupportRecordRoot = () => {
   const closeModal = () => {
     setOpen(false);
     historyStack.current = [];
+    returnFocusRef.current?.focus?.();
+    returnFocusRef.current = null;
   };
 
   const goBack = () => {
     const prev = historyStack.current.pop();
     if (!prev) {
-      setOpen(false);
+      closeModal();
       return;
     }
     setRecordId(prev.recordId);
