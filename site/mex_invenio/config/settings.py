@@ -391,7 +391,7 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Theme & Keywords"),
                 "icon": "theme.svg",
-                "template": "theme_keywords.html",
+                "template": "react-keywords.html",
                 "properties": [
                     # overwritten in the template
                     {"field": "mex:theme"},
@@ -402,13 +402,14 @@ UI_SETTINGS = {
             "coverage": {
                 "title": _("Data Representation & Coverage"),
                 "icon": "coverage.svg",
-                "template": "coverage.html",
+                "template": "react-coverage.html",
                 "properties": [
                     {"field": "mex:temporal", "label": _("temporal.singular")},
                     {"field": "mex:start", "label": _("start.singular")},
                     {"field": "mex:end", "label": _("end.singular")},
                     {"field": "mex:spatial", "label": _("spatial.singular")},
-                    {"field": "fn", "label": _("Typisches Alter")},
+                    # Derived presentation property supplied by CoverageCard
+                    {"field": "typicalAge", "label": _("Typical age")},
                     {
                         "field": "mex:populationCoverage",
                         "label": _("populationCoverage.singular"),
@@ -493,13 +494,14 @@ UI_SETTINGS = {
             "methodology": {
                 "title": _("Methodology"),
                 "icon": "methodology.svg",
-                "template": "methodology.html",
                 "properties": [
-                    # overwritten in the template
-                    {"field": "mex:method", "label": _("method.singular")},
+                    {
+                        "field": "mex:method",
+                        "emptyLabel": _("methodNotProvided"),
+                    },
                     {
                         "field": "mex:methodDescription",
-                        "label": _("methodDescription.singular"),
+                        "emptyLabel": _("methodDescriptionNotProvided"),
                     },
                 ],
             },
@@ -571,7 +573,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": _("Contact"),
-                "template": "contact.html",
+                "template": "react-contact.html",
                 "icon": "contact.svg",
                 "properties": [
                     {"field": "mex:contact"},
@@ -608,7 +610,7 @@ UI_SETTINGS = {
             "variables": {
                 "title": _("Variables"),
                 "icon": "variables.svg",
-                "template": "variables.html",
+                "template": "react-variables.html",
                 "properties": [
                     {"field": "mex:usedIn", "is_backwards_linked": True},
                 ],
@@ -718,7 +720,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": _("contact.singular"),
-                "template": "contact.html",
+                "template": "react-contact.html",
                 "icon": "contact.svg",
                 "properties": [
                     {"field": "mex:contact"},
@@ -764,7 +766,7 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Keywords"),
                 "icon": "theme.svg",
-                "template": "theme_keywords.html",
+                "template": "react-keywords.html",
                 "properties": [
                     {"field": "mex:keyword"},
                 ],

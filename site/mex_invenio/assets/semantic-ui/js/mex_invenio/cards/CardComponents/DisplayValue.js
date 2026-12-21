@@ -1,17 +1,23 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button } from 'semantic-ui-react';
 
+import { getDisplayTitle } from "../displayUtils";
+import { ToggleLessAllButton } from "./ToggleLessAllButton";
+
 const DisplayValues = ({
+  language = "en",
+  maxVisible = 3,
   values,
+  ValueComponent = DisplayValue
 }) => {
-  const maxVisible = 3;
-  const total = values.length;
-  const visible = values.slice(0, maxVisible);
-  const hidden = values.slice(maxVisible);
+  const items = Array.isArray(values)
+    ? values
+    : values == null ? [] : [values];
+
   const [showAll, setShowAll] = useState(false);
-  if (!Array.isArray(values)) {
-    values = [values]
-  }
+
+  const total = items.length;
+  const visible = showAll ? items : items.slice(0, maxVisible);
 
   return (
     <div className="card-prop-value"
@@ -22,36 +28,25 @@ const DisplayValues = ({
       }}
     >
       {visible.map((v, index) => (
-        <DisplayValue
-          key={index}
+        <ValueComponent
+          key={`display-value=${index}`}
+          language={language}
           v={v}
         />
       ))}
 
-      {hidden.length > 0 && (
-        <>
-          <div className="more-values" style={{ display: showAll ? 'block' : 'none' }}>
-            {hidden.map((v, index) => (
-              <DisplayValue
-                key={maxVisible + index}
-                v={v}
-              />
-            ))}
-          </div>
-
-          <Button
-            className="link-like"
-            onClick={() => setShowAll(!showAll)}
-          >
-            {showAll ? 'Show less ▲' : `Show all (${total}) ▼`}
-          </Button>
-        </>
+      {total > maxVisible && (
+        <ToggleLessAllButton
+          expanded={showAll}
+          onToggle={() => setShowAll(previous => !previous)}
+          total={total}
+        />
       )}
     </div>
   );
 };
 
-const DisplayValue = ({ v }) => {
+const DisplayValue = ({ v, language = "en" }) => {
   const supportRecordHandler = (mex_id, combined_title) => {
     window.dispatchEvent(
       new CustomEvent("supportRecord:update", {
@@ -60,24 +55,13 @@ const DisplayValue = ({ v }) => {
     );
   };
 
-  const combineTitles = (items) => items.map(d => d.value).join(', ');
-
-  const lang = "en";
-  const dd = v.display_data || [];
-  const correctLang = dd.filter(d => d.language === lang);
-  const emptyLang = dd.filter(d => d.language === '');
-
-  const selected =
-    correctLang.length > 0
-      ? [...correctLang, ...emptyLang]
-      : dd;
-
-  const combinedTitle = combineTitles(selected);
+  // This used to hardcode to en anyway... we can probably make sure these change
+  const combinedTitle = getDisplayTitle(v.display_data, language);
 
   // ─────────────────────────
   // Simple external link
   // ─────────────────────────
-  if (v.url && v.url.includes("http")) {
+  if (v.url && /^https?:\/\//i.test(v.url)) {
     return (
       <a
         href={v.url}
@@ -125,10 +109,10 @@ const DisplayValue = ({ v }) => {
   if (v.url) {
     return (
       <Button
+        aria-label={`Open modal with record ${combinedTitle}`}
         className="link-like"
         data-record-id={v.url}
         onClick={() => supportRecordHandler(v.url, combinedTitle)}
-        aria-label={`Open modal with record ${combinedTitle}`}
       >
         {combinedTitle}
       </Button>

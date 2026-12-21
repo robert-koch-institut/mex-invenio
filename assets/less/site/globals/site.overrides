@@ -319,10 +319,20 @@ code {
     }
 }
 
+// Minor style override for parity, would prefer this be in the bundle
+.recordContent .card-prop-label {
+    overflow-wrap: break-word;
+}
+
 .record-cards {
     display: flex;
     flex-wrap: wrap;
     gap: 1.4rem;
+
+    // TODO Temporary: React card mount points should not affect layout.
+    > [data-mex-card] {
+        display: contents;
+    }
 
     &.vertical, &.forced-vertical {
         .card {
@@ -546,6 +556,10 @@ aside {
         font-weight: normal;
         color: #2b2b2b;
     }
+}
+
+.no-scroll-anchor {
+  overflow-anchor: none;
 }
 
 .landing_page .hidden_when_missing,

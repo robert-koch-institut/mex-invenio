@@ -1,0 +1,7 @@
+{% extends "invenio_app_rdm/records/details/components/cards/react-generic-card.html" %}
+
+{% set card_prop_overrides = {
+    "renderer": "coverage",
+    "minTypicalAge": record.custom_fields.get("mex:minTypicalAge"),
+    "maxTypicalAge": record.custom_fields.get("mex:maxTypicalAge"),
+} %}

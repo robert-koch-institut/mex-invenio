@@ -16,7 +16,7 @@ This document describes the configuration constants used for defining entity dis
 
 ## 🧱 UI_SETTINGS
 
-`UI_SETTINGS` defines how different entity types are presented in the user interface, including both records with dedicated landing pages and supporting records.#
+`UI_SETTINGS` defines how different entity types are presented in the user interface, including both records with dedicated landing pages and supporting records.
 
 For entities with dedicated landing pages (i.e. "resource", "activity", "bibliographicresource"), this includes layout (the main section and the side bar), field mapping, icons, labels and templates.
 
@@ -74,7 +74,13 @@ The selected template must exist and support the configuration and metadata of t
 
 Entity types with dedicated landing pages also require a corresponding icon at `static/icons/<entity_type>-record.svg`.
 
-Changes to whether an entity type has a dedicated landing page require the relevant records containing linked display data to be reindexed before their links reflect the new configuration.
+Changes to whether an entity type has a dedicated landing page are
+reflected in newly fetched linked display data without requiring
+records to be reindexed.
+
+However, consumers that still rely on indexed display data require
+the relevant records to be reindexed before their links reflect the
+new configuration.
 
 ### 🧩 special_fields
 
@@ -101,57 +107,168 @@ The special `ACCESS_RESTRICTION` field includes an additional property, `color_m
 
 ### 🧩 Cards
 
-Cards are listed per columns: main section and the side bar. Only custom cards are listed in the side bar (standard Invenio cards are listed in the `APP_RDM_DETAIL_SIDE_BAR_TEMPLATES`; see: Constants Overview)
+Cards are configured separately for the main section (`main`) and
+the side bar (`side_bar`) of a landing page.
 
+Only MEx cards are configured here. Standard Invenio side bar
+cards are configured through `APP_RDM_DETAIL_SIDE_BAR_TEMPLATES`.
+
+Three approaches to card rendering are supported:
+
+- **Generic cards** — display a configurable list of metadata
+  properties using the default React card renderer.
+- **Grouped cards** — display multiple sections of metadata
+  properties within a single card.
+- **Custom cards** — use a dedicated template to configure a
+  specialised card renderer.
+
+#### Card configuration
+
+| Key | Required | Type | Description |
+|---|---|---|---|
+| `<card_id>` | Yes | str | Identifier of the card within its column. |
+| `title` | Yes | str | Display title of the card. |
+| `icon` | Yes | str | Icon filename, relative to `static/icons/`. |
+| `template` | No | str | Custom template used instead of the default card template. |
+| `type` | No | str | Set to `"container"` to render a grouped card. |
+| `properties` | For generic cards | list[dict] | Metadata properties displayed by the card. |
+| `components` | For grouped cards | list[dict] | Sections displayed within the card. |
+
+Custom card renderers may have additional configuration
+requirements.
+
+#### Generic cards
+
+Generic cards are the default when no custom template or container
+type has been specified.
+
+```json
+"creators": {
+    "title": _("Creators"),
+    "icon": "creators.svg",
+    "properties": [
+        {
+            "field": "mex:creator",
+            "label": _("creator.singular"),
+        },
+    ],
+},
 ```
-"<card_id>": {
-    "title": "<Card title>",
-    "icon": "<icon file name>",
-    "template": "<optional Jinja template>",
-    "type": "container" | "component",  # optional; determines grouping
-    "properties": [ ... ],
-    "components": [ ... ],
-}
 
+Generic cards support both forward and backwards relationships,
+language-aware display values and expandable lists.
+
+#### Grouped cards
+
+Grouped cards allow related properties to be presented in
+separate sections within a single card.
+
+```json
+"relations": {
+    "type": "container",
+    "title": "Relations",
+    "icon": "relations.svg",
+    "components": [
+        {
+            "title": "Part of",
+            "properties": [
+                {"field": "mex:isPartOf"},
+            ],
+        },
+        {
+            "title": "Includes",
+            "properties": [
+                {
+                    "field": "mex:isPartOf",
+                    "is_backwards_linked": True,
+                },
+            ],
+        },
+    ],
+},
 ```
 
-Key                  |  Required  |  Type                        |  Description
----------------------|------------|------------------------------|----------------
-<card_id>            |  ✓         |  str                         |  Identifier of the section (e.g. "creators", "theme")
-title                |  ✓         |  str                         |  Section title shown in UI
-icon                 |  ✓         |  str                         |  Icon filename (e.g. "creators.svg")
-template             |  -         |  str                         |  Custom HTML template to render this section, relative templates should be placed in `/templates/semantic-ui/invenio_app_rdm/records/details/components/cards/`
-type                 |  -         |  "container" or "component"  |  Used for nested structures. "container" groups multiple cards; "component" defines a sub-block inside a container. For "regular" cards omit this property
-properties           |  ✓         |  list[dict]                  |  List of metadata fields rendered in this card (see below).
-components           |  ✓ (**only** for cards of `type="container"`)         |  list[dict]                  |  list of nested cards, each with its own title and properties (icons are not supported in component cards)
+Each section supports the following configuration:
 
-## 🧩 properties
+| Key | Required | Type | Description |
+|---|---|---|---|
+| `title` | No | str | Heading displayed above the section. |
+| `properties` | Yes | list[dict] | Metadata properties displayed within the section. |
 
-Each entry in a properties list defines one metadata field and its display options.
+Sections use the same property rendering behaviour as generic
+cards.
 
+The existing `"type": "component"` configuration on individual
+sections may be retained, but is not required by the React
+renderer.
+
+Sections do not currently support independent icons, custom
+card renderers or further nested groups.
+
+#### Custom cards
+
+A custom card template can be specified where the generic or
+grouped renderer does not provide the required functionality.
+
+```json
+"contact": {
+    "title": _("Contact"),
+    "icon": "contact.svg",
+    "template": "react-contact.html",
+    "properties": [
+        {"field": "mex:contact"},
+    ],
+},
 ```
+
+Custom card templates are located in:
+
+`templates/semantic-ui/invenio_app_rdm/records/details/components/cards/`
+
+The custom template prepares the props required by its React
+renderer and provides the mount point for that renderer.
+
+### 🧩 Properties
+
+Each entry in a properties list defines a metadata field and its
+display options.
+
+```json
 "properties": [
     {"field": "mex:creator", "label": "Author"},
     {"field": "mex:license", "label": "License"},
+    {
+        "field": "mex:method",
+        "emptyLabel": _("methodNotProvided"),
+    },
 ]
 ```
 
-Key                             |  required  |  Type                  |  Description
---------------------------------|------------|------------------------|----------
-field                           |  ✓         |  str                   |  Metadata field (e.g. `mex:creator`)
-label                           |  -         |  str                   |  Custom UI label to display; if no label is provided, the values will be displayed without a label
-is_backwards_linked             |  -         |  bool                  |  Marks that the field represents a reverse relationship (e.g. record listed as `partOf` another record)
-prefixes                        |  -         |  list[str] (optional)  |  List of recognised URI prefixes for external link values
+| Key | Required | Type | Description |
+|---|---|---|---|
+| `field` | Yes | str | Metadata field (e.g. `mex:creator`). Custom renderers may also support derived display properties. |
+| `label` | No | str | Display label. If omitted, values are displayed without a label. |
+| `context` | No | str | Translation context for the property label. Defaults to the current entity type. |
+| `emptyLabel` | No | str | Custom message displayed when the property has no values. Defaults to the `noValueProvided` translation. |
+| `is_backwards_linked` | No | bool | Indicates that the property represents the inverse of the specified relationship. Defaults to `False`. |
+| `prefixes` | No | list[str] | Recognised URI prefixes used when normalising external link values. |
 
-### 🧾 Example Configuration Snippet
+The `emptyLabel` property changes the message displayed for missing
+values, but does not affect whether the property is hidden when
+missing metadata is hidden.
 
-Below is a minimal valid entity configuration block, illustrating all supported keys and options:
+Custom renderers must explicitly implement support for any
+additional property display options.
+
+## 🧾 Example Configuration Snippet
+
+Below is an illustrative entity configuration block, illustrating all supported keys and options:
 
 ```
 UI_SETTINGS = {
     "example_entity": {
         "label": "Example Entity",
-        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html"
+        "landing_page": "invenio_app_rdm/records/landing_pages/example_entity.html",
         "special_fields": {
             "TITLE": {"field": "mex:title"},
             "DESCRIPTION": {"field": "mex:description"},
@@ -171,22 +288,20 @@ UI_SETTINGS = {
                 "icon": "relations.svg",
                 "components": [
                     {
-                        "type": "component",
                         "title": "Part Of",
                         "properties": [{"field": "mex:isPartOf"}],
                     },
                     {
-                        "type": "component",
                         "title": "Includes",
-                        "properties": [{"field": "mex:includes", "is_backwards_linked": True}],
+                        "properties": [{"field": "mex:isPartOf", "is_backwards_linked": True}],
                     },
                 ],
             },
         },
-        "right": {
+        "side_bar": {
             "contact": {
                 "title": "Contact",
-                "template": "contact.html",
+                "template": "react-contact.html",
                 "icon": "contact.svg",
                 "properties": [{"field": "mex:contact"}],
             },
