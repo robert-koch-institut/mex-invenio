@@ -19,6 +19,9 @@ from invenio_pidstore.errors import (
     PIDUnregistered,
 )
 from invenio_rdm_records.proxies import current_rdm_records_service
+from invenio_rdm_records.resources.config import (
+    error_handlers as rdm_error_handlers,
+)
 
 from mex_invenio.record.backwards_display_data import MexBackwardsDisplayData
 from mex_invenio.record.display_data import MexDisplayData
@@ -130,6 +133,11 @@ def create_api_blueprint(_app):
         "/records/<record_id>/display_data/backwards/<field>",
         view_func=MexBackwardsDisplayData.as_view("mex_backwards_display_data"),
     )
+
+    # Map service errors (unknown PID, permission denied, deleted record) to the
+    # same JSON responses as the RDM records API.
+    for error, handler in rdm_error_handlers.items():
+        blueprint.register_error_handler(error, handler)
 
     return blueprint
 
