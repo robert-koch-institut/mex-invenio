@@ -266,7 +266,7 @@ it under the terms of the MIT License; see LICENSE file for more details.
   {% include "mex_invenio/includes/app_config.html" %}
   {% if use_theme_basic_template|default(true) %}
     {{ super() }}
-    {{ webpack['support-record.js'] }}
+    {{ webpack['landing-page.js'] }}
   {% endif %}
   {%- block record_jsonld %}
     {% set jsonld_serialization = record | transform_record('SchemaorgJSONLDSerializer', throws=False) %}

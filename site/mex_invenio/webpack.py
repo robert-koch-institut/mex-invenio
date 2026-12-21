@@ -48,7 +48,7 @@ theme = WebpackThemeBundle(
                 "@tanstack/react-query": "^4.0.0",
             },
             "entry": {
-                "support-record": "./js/mex_invenio/SupportRecordContainer.js",
+                "landing-page": "./js/mex_invenio/LandingPage.js",
                 "search_activities": search_activities,
                 "search_bibliographicresources": search_bibliographicresources,
                 "search_global": search_global,
