@@ -222,7 +222,7 @@ class MexDumper(SearchDumper):
             return
 
         groups = self.record_lookup.records_by_custom_field(
-            record, "mex:containedBy", mex_id, log
+            record, "mex:containedBy", mex_id
         )
         log.append("Resource Variables Groups found: " + str(len(groups)))
 
@@ -252,9 +252,7 @@ class MexDumper(SearchDumper):
 
         log.append("Belongs to IDs:" + str(belongs_to_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(
-            record, belongs_to_ids, log
-        )
+        results = self.record_lookup.records_by_mex_identifiers(record, belongs_to_ids)
         log.append("Belongs to results:" + str(len(results)))
 
         for result in results:
@@ -277,9 +275,7 @@ class MexDumper(SearchDumper):
 
         log.append("Contributor IDs:" + str(contributor_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(
-            record, contributor_ids, log
-        )
+        results = self.record_lookup.records_by_mex_identifiers(record, contributor_ids)
         log.append("Contributor results:" + str(len(results)))
 
         for contributor in results:
@@ -297,9 +293,7 @@ class MexDumper(SearchDumper):
 
         log.append("Creator IDs:" + str(creator_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(
-            record, creator_ids, log
-        )
+        results = self.record_lookup.records_by_mex_identifiers(record, creator_ids)
         log.append("Creator results:" + str(len(results)))
 
         for creator in results:
@@ -317,9 +311,7 @@ class MexDumper(SearchDumper):
 
         log.append("External Partner IDs:" + str(partner_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(
-            record, partner_ids, log
-        )
+        results = self.record_lookup.records_by_mex_identifiers(record, partner_ids)
         log.append("External Partner results:" + str(len(results)))
 
         for partner in results:
@@ -337,7 +329,7 @@ class MexDumper(SearchDumper):
 
         log.append("External Associate IDs:" + str(associates))
 
-        results = self.record_lookup.records_by_mex_identifiers(record, associates, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, associates)
         log.append("External Associate results:" + str(len(results)))
 
         for associate in results:
@@ -355,7 +347,7 @@ class MexDumper(SearchDumper):
 
         log.append("Funder or Commissioner IDs:" + str(funder_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(record, funder_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, funder_ids)
         log.append("Funder or Commissioner results:" + str(len(results)))
 
         funder_commissioners = []
@@ -403,7 +395,7 @@ class MexDumper(SearchDumper):
 
         log.append("Involved Person IDs:" + str(person_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(record, person_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, person_ids)
         log.append("Involved Person results:" + str(len(results)))
 
         for person in results:
@@ -420,9 +412,7 @@ class MexDumper(SearchDumper):
 
         log.append("Used in IDs:" + str(used_in_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(
-            record, used_in_ids, log
-        )
+        results = self.record_lookup.records_by_mex_identifiers(record, used_in_ids)
         log.append("Used in results:" + str(len(results)))
 
         used_in_en = []
@@ -463,7 +453,7 @@ class MexDumper(SearchDumper):
 
         log.append("Contributing Unit IDs:" + str(unit_ids))
 
-        results = self.record_lookup.records_by_mex_identifiers(record, unit_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, unit_ids)
         log.append("Contributing Unit results:" + str(len(results)))
 
         units = []
