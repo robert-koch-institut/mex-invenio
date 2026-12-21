@@ -13,9 +13,10 @@ export const recordsClient = {
     return response.data;
   },
 
-  async getForwardLinkedRecords(recordId) {
+  async getForwardLinkedRecords(recordId, params) {
     const response = await http.get(
-      `/api/records/${encodeURIComponent(recordId)}/display_data`
+      `/api/records/${encodeURIComponent(recordId)}/display_data`,
+      { params }
     );
 
     return response.data;

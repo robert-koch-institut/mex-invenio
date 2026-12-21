@@ -7,12 +7,19 @@ export const FORWARD_LINKED_RECORDS_QUERY_KEY = (pid) => [
   "forward",
 ];
 
-export const forwardLinkedRecordsQuery = (recordId) => ({
-  queryKey: FORWARD_LINKED_RECORDS_QUERY_KEY(recordId),
-  queryFn: () =>
-    recordsClient.getForwardLinkedRecords(recordId),
-  enabled: Boolean(recordId),
-});
+export const forwardLinkedRecordsQuery = (
+  recordId,
+  { normalised = true } = {}
+) => {
+  const params = normalised ? { normalised: true } : {};
 
-export const useForwardLinkedRecords = (recordId) =>
-  useQuery(forwardLinkedRecordsQuery(recordId));
+  return ({
+    queryKey: [...FORWARD_LINKED_RECORDS_QUERY_KEY(recordId), params],
+    queryFn: () =>
+      recordsClient.getForwardLinkedRecords(recordId, params),
+    enabled: Boolean(recordId),
+  });
+};
+
+export const useForwardLinkedRecords = (recordId, options) =>
+  useQuery(forwardLinkedRecordsQuery(recordId, options));

@@ -1,15 +1,10 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useQueries } from "@tanstack/react-query";
 
 import {
   useForwardLinkedRecords,
   backwardsLinkedRecordsQuery,
 } from "../api";
-
-import {
-  normaliseLinkedRecord,
-  normaliseLinkedRecords,
-} from "./displayUtils";
 
 export const useCardData = ({
   recordId,
@@ -42,7 +37,7 @@ export const useCardData = ({
 
   const forwardValues = useMemo( () => ({
     ...values,
-    ...normaliseLinkedRecords(forward.data?.linked_records),
+    ...forward.data?.linked_records,
   }), [values, forward.data]);
 
   const previews = new Map(
@@ -56,7 +51,7 @@ export const useCardData = ({
     const preview = previews.get(property);
 
     const items = property.isBackwardsLinked
-      ? (preview?.data?.items ?? []).map(normaliseLinkedRecord)
+      ? preview?.data?.items ?? []
       : forwardValues[property.field] ?? [];
 
     return {

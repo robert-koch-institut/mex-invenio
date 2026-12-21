@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 
 import { useBackwardsLinkedRecords } from "../../api";
-import { normaliseLinkedRecord } from "../displayUtils";
 import { DisplayValue } from "./DisplayValue";
 import { ToggleLessAllButton } from "./ToggleLessAllButton";
 import { CardValue } from "./CardPrimitives";
@@ -24,7 +23,7 @@ export const BackwardsDisplayValues = ({
   });
 
   const visibleItems = expanded && full.data
-    ? full.data.items.map(normaliseLinkedRecord)
+    ? full.data.items
     : items;
 
   return (

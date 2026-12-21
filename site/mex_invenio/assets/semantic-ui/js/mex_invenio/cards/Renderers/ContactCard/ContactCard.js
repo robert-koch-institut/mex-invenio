@@ -6,7 +6,6 @@ import {
 } from "../../CardComponents";
 
 import { useForwardLinkedRecords } from "../../../api";
-import { normaliseLinkedRecord } from "../../displayUtils";
 import { ContactReminder } from "./ContactReminder";
 import { ContactValue } from "./ContactValue";
 
@@ -25,9 +24,7 @@ export const ContactCard = ({
     error,
   } = useForwardLinkedRecords(recordId);
 
-  const items = (
-    data?.linked_records?.[field] ?? []
-  ).map(normaliseLinkedRecord);
+  const items = data?.linked_records?.[field] ?? [];
 
   const missing = !loading && !error && !items.length;
 

@@ -8,6 +8,7 @@ export const backwardsLinkedRecordsQuery = (
   recordId,
   field,
   {
+    normalised = true,
     page = 1,
     size = 3,
     allRecords = false,
@@ -17,7 +18,8 @@ export const backwardsLinkedRecordsQuery = (
     } = {}
   } = {}
 ) => {
-  const params = allRecords ? { all: true } : { page, size };
+  const base = allRecords ? { all: true } : { page, size };
+  const params = normalised ? { ...base, normalised: true } : base;
 
   return {
     queryKey: [

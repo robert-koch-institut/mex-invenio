@@ -51,8 +51,8 @@ const items = data?.items ?? [];
           className="no-scroll-anchor"
         >
           {items.map(item => (
-            <p key={item.link_id}>
-              {getDisplayTitle(item.display_value, language)}
+            <p key={item.url}>
+              {getDisplayTitle(item.display_data, language)}
             </p>
           ))}
 
