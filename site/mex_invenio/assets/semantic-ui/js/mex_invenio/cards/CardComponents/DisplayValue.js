@@ -108,10 +108,10 @@ const DisplayValue = ({ v, language = "en" }) => {
   if (v.url) {
     return (
       <Button
+        aria-label={`Open modal with record ${combinedTitle}`}
         className="link-like"
         data-record-id={v.url}
         onClick={() => supportRecordHandler(v.url, combinedTitle)}
-        aria-label={`Open modal with record ${combinedTitle}`}
       >
         {combinedTitle}
       </Button>
