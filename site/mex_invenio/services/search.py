@@ -1,52 +1,19 @@
 from datetime import datetime
 
-from flask import current_app
 from invenio_rdm_records.services.config import SearchOptions
 from invenio_records.dumpers import SearchDumper
 from invenio_records_resources.services.base.config import SearchOptionsMixin
 from invenio_records_resources.services.records.queryparser import QueryParser
 from invenio_search import RecordsSearchV2
-from sqlalchemy import and_
 
-from mex_invenio.record.utils import has_landing_page
 from mex_invenio.search.params import (
     BoostingParamsInterpreter,
     GenericQueryParamsInterpreter,
     HighlightParamsInterpreter,
     TypeLimiterParamsInterpreter,
 )
-
-# from mex_invenio.custom_record import MexRDMRecord
-
-
-def normalize_display_value(display_value):
-    """Normalize display_value to ensure consistent object structure.
-
-    Args:
-        display_value: Can be a string, dict, or list of strings/dicts
-
-    Returns:
-        List of dicts with 'language' and 'value' keys
-    """
-    if display_value is None:
-        return []
-
-    if not isinstance(display_value, list):
-        display_value = [display_value]
-
-    normalized_values = []
-    for item in display_value:
-        if isinstance(item, dict) and "value" in item:
-            # Already in correct format
-            normalized_values.append(item)
-        elif isinstance(item, str):
-            # Convert string to object format
-            normalized_values.append({"value": item})
-        else:
-            # Fallback for other types
-            normalized_values.append({"value": str(item)})
-
-    return normalized_values
+from mex_invenio.services.display_data import DisplayDataResolver
+from mex_invenio.services.record_lookup import MexRecordLookup
 
 
 class MexSearchOptions(SearchOptions, SearchOptionsMixin):
@@ -101,7 +68,9 @@ FREE_TEXT_SEARCH_FIELDS = [
 class MexDumper(SearchDumper):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        self._record_cache = {}  # type: ignore[var-annotated]
+
+        self.record_lookup = MexRecordLookup()
+        self.display_data_resolver = DisplayDataResolver(self.record_lookup)
 
     def dump(self, record, data):
         dump_data = super().dump(record, data)
@@ -121,8 +90,9 @@ class MexDumper(SearchDumper):
         # This ensures that when a record is updated, other records that reference it
         # will fetch fresh data instead of stale cached data
         current_mex_id = record.get("custom_fields", {}).get("mex:identifier")
-        if current_mex_id and current_mex_id in self._record_cache:
-            del self._record_cache[current_mex_id]
+
+        if current_mex_id:
+            self.record_lookup.invalidate(current_mex_id)
 
         log = []
         # log.append("###############MEX Dumper##################")
@@ -130,8 +100,11 @@ class MexDumper(SearchDumper):
         # log.append(json.dumps(record.get("custom_fields", {})))
         # log.append(json.dumps(dump_data.get("custom_fields", {})))
 
-        # Generate linked records data and add to display_data
-        self._linked_records_data(record, dump_data, log)
+        # Generate linked records data and add to display_data --
+        #   This uses the new display_data resolver
+        # TODO we could turn this off to stop indexing display_data entirely
+        dump_data["display_data"] = self.display_data_resolver.resolve(record)
+
         self._belongs_to(record, dump_data, log)
         self._contributors(record, dump_data, log)
         self._creators(record, dump_data, log)
@@ -248,7 +221,9 @@ class MexDumper(SearchDumper):
             log.append("No mex:identifier found, skipping resource variable groups")
             return
 
-        groups = self._records_by_custom_field(record, "mex:containedBy", mex_id, log)
+        groups = self.record_lookup.records_by_custom_field(
+            record, "mex:containedBy", mex_id
+        )
         log.append("Resource Variables Groups found: " + str(len(groups)))
 
         enGroups = []
@@ -277,7 +252,7 @@ class MexDumper(SearchDumper):
 
         log.append("Belongs to IDs:" + str(belongs_to_ids))
 
-        results = self._records_by_mex_identifiers(record, belongs_to_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, belongs_to_ids)
         log.append("Belongs to results:" + str(len(results)))
 
         for result in results:
@@ -300,7 +275,7 @@ class MexDumper(SearchDumper):
 
         log.append("Contributor IDs:" + str(contributor_ids))
 
-        results = self._records_by_mex_identifiers(record, contributor_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, contributor_ids)
         log.append("Contributor results:" + str(len(results)))
 
         for contributor in results:
@@ -318,7 +293,7 @@ class MexDumper(SearchDumper):
 
         log.append("Creator IDs:" + str(creator_ids))
 
-        results = self._records_by_mex_identifiers(record, creator_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, creator_ids)
         log.append("Creator results:" + str(len(results)))
 
         for creator in results:
@@ -336,7 +311,7 @@ class MexDumper(SearchDumper):
 
         log.append("External Partner IDs:" + str(partner_ids))
 
-        results = self._records_by_mex_identifiers(record, partner_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, partner_ids)
         log.append("External Partner results:" + str(len(results)))
 
         for partner in results:
@@ -354,7 +329,7 @@ class MexDumper(SearchDumper):
 
         log.append("External Associate IDs:" + str(associates))
 
-        results = self._records_by_mex_identifiers(record, associates, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, associates)
         log.append("External Associate results:" + str(len(results)))
 
         for associate in results:
@@ -372,7 +347,7 @@ class MexDumper(SearchDumper):
 
         log.append("Funder or Commissioner IDs:" + str(funder_ids))
 
-        results = self._records_by_mex_identifiers(record, funder_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, funder_ids)
         log.append("Funder or Commissioner results:" + str(len(results)))
 
         funder_commissioners = []
@@ -420,7 +395,7 @@ class MexDumper(SearchDumper):
 
         log.append("Involved Person IDs:" + str(person_ids))
 
-        results = self._records_by_mex_identifiers(record, person_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, person_ids)
         log.append("Involved Person results:" + str(len(results)))
 
         for person in results:
@@ -437,7 +412,7 @@ class MexDumper(SearchDumper):
 
         log.append("Used in IDs:" + str(used_in_ids))
 
-        results = self._records_by_mex_identifiers(record, used_in_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, used_in_ids)
         log.append("Used in results:" + str(len(results)))
 
         used_in_en = []
@@ -478,7 +453,7 @@ class MexDumper(SearchDumper):
 
         log.append("Contributing Unit IDs:" + str(unit_ids))
 
-        results = self._records_by_mex_identifiers(record, unit_ids, log)
+        results = self.record_lookup.records_by_mex_identifiers(record, unit_ids)
         log.append("Contributing Unit results:" + str(len(results)))
 
         units = []
@@ -504,86 +479,6 @@ class MexDumper(SearchDumper):
         if len(units_en) > 0:
             dump_data["index_data"]["enContributingUnits"] = units_en
 
-    def _latest_versions_query(self, source):
-        """Query the latest version of each record.
-
-        The records table has a row per version, so without this a record is found
-        once per version, and through links that only its older versions have.
-        """
-        model = source.model_cls
-        state = source.versions_model_cls
-        return model.query.join(
-            state,
-            and_(state.parent_id == model.parent_id, state.latest_id == model.id),
-        )
-
-    def _records_by_mex_identifiers(self, source, mex_ids, log):
-        results = []
-
-        query_for = []
-        for mex_id in mex_ids:
-            if self._record_cache.get(mex_id):
-                # log.append("Cache hit for MEx ID: " + mex_id)
-                results.append(self._record_cache[mex_id])
-            else:
-                query_for.append(mex_id)
-
-        if len(query_for) == 0:
-            return results
-
-        # log.append("Querying for MEx IDs: " + str(query_for))
-        db_query = self._latest_versions_query(source).filter(
-            source.model_cls.json["custom_fields"]
-            .op("->>")("mex:identifier")
-            .in_(query_for),
-        )
-        db_results = db_query.all()
-        # log.append("DB results found: " + str(len(db_results)))
-
-        for res in db_results:
-            mex_id = res.json.get("custom_fields", {}).get("mex:identifier")
-            self._record_cache[mex_id] = res
-            results.append(res)
-
-        return results
-
-    def _records_by_custom_field(self, source, name, value, log):
-        # PERFORMANCE FIX: Use @> (contains) operator instead of ? (key exists) operator
-        # The @> operator uses the GIN index on custom_fields, providing ~4000x speedup
-
-        # Check if the field is configured as multiple=True (array field)
-        from sqlalchemy import cast
-        from sqlalchemy.dialects.postgresql import JSONB
-
-        from mex_invenio.custom_fields.custom_fields import RDM_CUSTOM_FIELDS_BY_NAME
-
-        field_config = RDM_CUSTOM_FIELDS_BY_NAME.get(name)
-
-        # Determine if field stores arrays or single values
-        is_multiple = (
-            getattr(field_config, "_multiple", False) if field_config else True
-        )
-
-        # For array fields (multiple=True), match array structure: {"field": ["value"]}
-        # For single-value fields, match plain value: {"field": "value"}
-        # Use .op('@>') to explicitly use the JSONB containment operator
-        if is_multiple:
-            # Array field: wrap value in array
-            db_query = self._latest_versions_query(source).filter(
-                source.model_cls.json["custom_fields"].op("@>")(
-                    cast({name: [value]}, JSONB)
-                )
-            )
-        else:
-            # Single-value field: use plain value
-            db_query = self._latest_versions_query(source).filter(
-                source.model_cls.json["custom_fields"].op("@>")(
-                    cast({name: value}, JSONB)
-                )
-            )
-
-        return db_query.all()
-
     def _generate_sort_fields(self, record, dump_data, log):
         # titles
         titles = record.get("custom_fields", {}).get("mex:title", [])
@@ -605,209 +500,3 @@ class MexDumper(SearchDumper):
 
         data_type = record.get("custom_fields", {}).get("mex:dataType")
         dump_data["index_data"]["data_type_sort"] = data_type
-
-    def _linked_records_data(self, record, dump_data, log):
-        """Generate linked records data and add to display_data."""
-        record_type = record.get("metadata", {}).get("resource_type", {}).get("id", "")
-        if not record_type:
-            # log.append("No resource type found, skipping linked records data")
-            return
-
-        # Get the record type to determine which fields to process
-        FIELDS_LINKED_BACKWARDS = current_app.config.get("FIELDS_LINKED_BACKWARDS", {})
-
-        # if not FIELDS_LINKED_BACKWARDS:
-        #    log.append("No backwards linked records configuration found")
-
-        linked_records_data = {}
-
-        linked_records = self._get_linked_records_for_dump(record, log)
-        linked_records_data.update(linked_records)
-
-        # Process backward-linked records
-        mex_id = record.get("custom_fields", {}).get("mex:identifier")
-        if mex_id and record_type in FIELDS_LINKED_BACKWARDS:
-            field_items = FIELDS_LINKED_BACKWARDS[record_type]
-            backwards_linked = self._get_records_linked_backwards_for_dump(
-                record, mex_id, field_items, log
-            )
-            linked_records_data["backwards_linked"] = backwards_linked
-
-        # Add the linked records data to display_data
-        if linked_records_data:
-            dump_data["display_data"]["linked_records"] = linked_records_data
-            # log.append("Added linked records data to display_data")
-            # log.append(str(linked_records_data))
-            # log.append("-----------------------")
-        # else:
-        #    log.append("No linked records data generated")
-
-    def _get_linked_records_for_dump(self, record, log):
-        """Get forward-linked records for a record during dumping."""
-        records_fields = {}
-        cf = record.get("custom_fields", {})
-        record_type = record.get("metadata", {}).get("resource_type", {}).get("id", "")
-        linked_record_ids = []
-        record_linked_fields = []
-
-        # Collect all linked record IDs
-        for field in cf:
-            if (
-                current_app.config["FIELD_TYPES"].get(record_type, {}).get(field, "")
-                == "identifier"
-            ):
-                linked_ids = cf.get(field)
-                if linked_ids is not None:
-                    record_linked_fields.append(field)
-                    if isinstance(linked_ids, list):
-                        linked_record_ids.extend(linked_ids)
-                    else:
-                        linked_record_ids.append(linked_ids)
-
-        # Remove duplicates and batch fetch all linked records
-        unique_linked_ids = list(set(linked_record_ids))
-        if not unique_linked_ids:
-            return records_fields
-
-        linked_records = self._records_by_mex_identifiers(
-            record, unique_linked_ids, log
-        )
-        # print("linked_records: ", linked_records)
-        linked_records_map = {}
-        for r in linked_records:
-            mex_id = r.json.get("custom_fields", {}).get("mex:identifier")
-            if mex_id:
-                linked_records_map[mex_id] = r.json
-
-        # Process each field
-        for field in record_linked_fields:
-            raw_value = cf.get(field)
-            if not raw_value:
-                continue
-
-            # TODO
-            # This check was reinserted after if became clear that single values
-            # were being passed. Should this not happen after normalisation?
-            linked_record_ids = (
-                raw_value if isinstance(raw_value, list) else [raw_value]
-            )
-            field_values = []
-
-            for linked_record_id in linked_record_ids:
-                display_value = False
-                linked_record = linked_records_map.get(linked_record_id)
-
-                field_value = {
-                    "link_id": linked_record_id,
-                }
-
-                if linked_record:
-                    record_type = (
-                        linked_record.get("metadata", {})
-                        .get("resource_type", {})
-                        .get("id", None)
-                    )
-
-                    if has_landing_page(record_type):
-                        field_value["core"] = record_type
-
-                    # Try to find display value from props
-                    if "TITLE_FIELDS" not in current_app.config:
-                        # log.append(
-                        #    "I don't know which fields are the titles; returning not changed."
-                        # )
-                        return records_fields
-                    for title_field in current_app.config.get("TITLE_FIELDS", []):
-                        if title_field in linked_record.get("custom_fields", {}):
-                            display_value = linked_record["custom_fields"][title_field]
-                            break
-                    if not display_value:
-                        display_value = [{"value": linked_record_id}]
-                else:
-                    display_value = [
-                        {
-                            "value": current_app.config.get(
-                                "NO_RECORD_STRING", "No record found"
-                            ),
-                        }
-                    ]
-
-                field_value["display_value"] = normalize_display_value(display_value)
-
-                # Handle email for contact fields
-                if linked_record and field == "mex:contact":
-                    email = linked_record.get("custom_fields", {}).get("mex:email", "")
-                    if email:
-                        field_value["email"] = email
-
-                field_values.append(field_value)
-
-            if field_values:
-                records_fields[field] = field_values
-
-        return records_fields
-
-    def _get_records_linked_backwards_for_dump(self, record, mex_id, field_items, log):
-        """Get backward-linked records for a record during dumping."""
-        records_fields = {}
-
-        for field in field_items:
-            # Find records that reference this mex_id in the given field
-            # print("field: ", field)
-            linked_records = self._records_by_custom_field(record, field, mex_id, log)
-            # print("linked_records: ", linked_records)
-
-            if not linked_records:
-                continue
-
-            field_values = []
-            for r in linked_records:
-                display_value = None
-                record_json = r.json if hasattr(r, "json") else r
-                # print("record_json: ", record_json)
-
-                record_type = (
-                    record_json.get("metadata", {})
-                    .get("resource_type", {})
-                    .get("id", None)
-                )
-
-                record_core = record_type if has_landing_page(record_type) else None
-
-                if "TITLE_FIELDS" not in current_app.config:
-                    # log.append(
-                    #    "I don't know which fields are the titles; returning not changed."
-                    # )
-                    return records_fields
-                for f in current_app.config.get("TITLE_FIELDS", []):
-                    display_value = record_json.get("custom_fields", {}).get(f, None)
-                    if display_value:
-                        field_values.append(
-                            {
-                                "link_id": record_json.get("custom_fields", {}).get(
-                                    "mex:identifier"
-                                ),
-                                "display_value": normalize_display_value(display_value),
-                                "core": record_core or "",
-                            }
-                        )
-                        break
-
-                if display_value is None:
-                    identifier = record_json.get("custom_fields", {}).get(
-                        "mex:identifier"
-                    )
-                    field_values.append(
-                        {
-                            "link_id": identifier,
-                            "display_value": [{"value": identifier}]
-                            if identifier
-                            else [{"value": "Unknown"}],
-                            "core": record_core or "",
-                        }
-                    )
-
-            if field_values:
-                records_fields[field] = field_values
-
-        return records_fields

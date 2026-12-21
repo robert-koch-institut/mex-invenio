@@ -6,7 +6,6 @@ link to it. Each test imports records in an order where the earlier record is on
 correct if the later import re-indexes it.
 """
 
-import pytest
 from flask import current_app
 from invenio_search import current_search_client
 from invenio_search.utils import build_alias_name
@@ -18,17 +17,6 @@ ORG_UNIT_ID = org_unit_data["identifier"]
 PARENT_UNIT_ID = org_unit_data["parentUnit"]
 RESOURCE_ID = resource_data["identifier"]
 PARENT_RESOURCE_ID = "dO8iP5KEwJGZPXwCXKnFOZ"  # resource_data["isPartOf"]
-
-
-@pytest.fixture(autouse=True)
-def clear_dumper_cache():
-    """Start each test with an empty MexDumper record cache.
-
-    The dumper caches linked records for the life of the process, so records from
-    an earlier test (whose database rows were rolled back) would otherwise still be
-    shown as linked.
-    """
-    MexRDMRecord.dumper._record_cache.clear()
 
 
 def _linked_records(mex_id):
@@ -169,10 +157,10 @@ def test_linked_record_lookup_returns_latest_version_only(
 
     import_file("org-unit", org_unit_data)
     import_file("org-unit-v2", {**org_unit_data, "name": new_name})
-    MexRDMRecord.dumper._record_cache.clear()
 
-    results = MexRDMRecord.dumper._records_by_mex_identifiers(
-        MexRDMRecord, [ORG_UNIT_ID], []
-    )
+    record_lookup = MexRDMRecord.dumper.record_lookup
+    record_lookup._record_cache.clear()
+
+    results = record_lookup.records_by_mex_identifiers(MexRDMRecord, [ORG_UNIT_ID])
 
     assert [r.json["custom_fields"]["mex:name"] for r in results] == [new_name]

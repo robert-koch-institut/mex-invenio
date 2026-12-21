@@ -118,7 +118,7 @@ def clear_dumper_cache():
     shown as linked, or fail the indexing of a record linking to it because its row
     is no longer bound to a session.
     """
-    MexRDMRecord.dumper._record_cache.clear()
+    MexRDMRecord.dumper.record_lookup._record_cache.clear()
 
 
 @pytest.fixture(scope="session", autouse=True)
