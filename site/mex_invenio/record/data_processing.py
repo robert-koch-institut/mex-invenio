@@ -62,8 +62,6 @@ def normalise_record_data(record: dict) -> dict:
         normalised_value = _normalise_value(
             field, record["custom_fields"][field], record_type
         )
-        if field == "mex:minTypicalAge":
-            print("normalised value: ", normalised_value)
         if normalised_value:
             data.update({field: normalised_value})
 
@@ -83,14 +81,10 @@ def normalise_record_data(record: dict) -> dict:
                 if normalised_value_dd:
                     data[field] = normalised_value_dd
 
-    print(data)
-
     return data
 
 
 def _normalise_value(field_name: str, field_raw_value: Any, resource_type: str) -> list:
-    if field_name == "mex:minTypicalAge":
-        print("raw value: ", field_raw_value)
     if not field_raw_value or current_app.config.get("FIELD_TYPES") is None:
         return []
 
@@ -100,14 +94,9 @@ def _normalise_value(field_name: str, field_raw_value: Any, resource_type: str) 
     else:
         values = field_raw_value
 
-    print(f"{values=}")
-
     # Determine field type
     field_types = current_app.config.get("FIELD_TYPES").get(resource_type, {})  # type: ignore[union-attr]
     ftype = field_types.get(field_name)
-
-    if field_name == "mex:minTypicalAge":
-        print("ftype: ", ftype)
 
     # --- type handlers ---
     if field_name in current_app.config.get("EXT_IDS", {}):
