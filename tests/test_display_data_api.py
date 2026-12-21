@@ -16,6 +16,7 @@ from invenio_access.permissions import system_identity
 from invenio_app.factory import create_api
 from invenio_rdm_records.proxies import current_rdm_records
 
+from mex_invenio.record.data_processing import _normalise_linked_data
 from tests.data import org_unit_data, person_data, resource_data
 
 ORG_UNIT_ID = org_unit_data["identifier"]
@@ -258,6 +259,66 @@ def test_backwards_rejects_invalid_requests(import_file, client):
     assert other_type_fields, "Expected a backwards field of another record type"
     for field in sorted(other_type_fields):
         assert client.get(f"{url}/{field}").status_code == 400, field
+
+
+@pytest.mark.usefixtures("db", "location", "resource_type_v", "contributors_role_v")
+def test_forward_normalised(import_file, client):
+    """?normalised returns each forward field in the landing page value shape."""
+    no_record = str(current_app.config.get("NO_RECORD_STRING", "No record found"))
+
+    import_file("org-unit", org_unit_data)
+    import_file("resource", resource_data)
+    url = f"/records/{_record_pid(RESOURCE_ID)}/display_data"
+
+    raw = client.get(url).get_json()["linked_records"]
+    response = client.get(url, query_string={"normalised": ""})
+    assert response.status_code == 200
+    normalised = response.get_json()["linked_records"]
+
+    assert normalised.keys() == raw.keys()
+    # Org units have no landing page, so they link by bare MEx identifier.
+    assert normalised["mex:unitInCharge"] == [
+        {
+            "url": ORG_UNIT_ID,
+            "display_data": org_unit_data["name"],
+            "email": "",
+            "core": "",
+        },
+        {
+            "url": MISSING_UNIT_ID,
+            "display_data": [{"value": no_record, "language": ""}],
+            "email": "",
+            "core": "",
+        },
+    ]
+
+
+@pytest.mark.usefixtures("db", "location", "resource_type_v", "contributors_role_v")
+def test_backwards_normalised(import_file, client):
+    """?normalised reshapes backwards items and leaves pagination alone."""
+    _import_parent_and_children(import_file)
+    url = (
+        f"/records/{_record_pid(PARENT_RESOURCE_ID)}"
+        "/display_data/backwards/mex:isPartOf"
+    )
+
+    for params in ({"page": 1, "size": 1}, {"all": "true"}):
+        raw = client.get(url, query_string=params).get_json()
+        response = client.get(url, query_string={**params, "normalised": ""})
+        assert response.status_code == 200, params
+        normalised = response.get_json()
+
+        assert {k: v for k, v in normalised.items() if k != "items"} == {
+            k: v for k, v in raw.items() if k != "items"
+        }
+        assert normalised["items"] == _normalise_linked_data(raw["items"])
+
+    # Resources have a landing page, so they link to it.
+    assert {item["url"] for item in normalised["items"]} == {
+        f"/records/mex/{RESOURCE_ID}",
+        f"/records/mex/{SECOND_RESOURCE_ID}",
+    }
+    assert {item["core"] for item in normalised["items"]} == {"resource"}
 
 
 @pytest.mark.usefixtures("db", "location")

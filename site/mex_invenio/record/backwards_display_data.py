@@ -2,11 +2,13 @@ from flask import abort, g, jsonify, request
 from flask.views import MethodView
 from invenio_rdm_records.proxies import current_rdm_records_service
 
+from mex_invenio.record.data_processing import _normalise_linked_data
 from mex_invenio.services.display_data import DisplayDataResolver
 
 
 class MexBackwardsDisplayData(MethodView):
     def get(self, record_id, field):
+        normalised = "normalised" in request.args
         try:
             # If "all=true" is present, fetch all records and respond
             all_records = request.args.get("all", "false").lower() == "true"
@@ -32,5 +34,8 @@ class MexBackwardsDisplayData(MethodView):
             )
         except ValueError as exc:
             abort(400, description=str(exc))
+
+        if normalised:
+            result["items"] = _normalise_linked_data(result["items"])
 
         return jsonify(result)
