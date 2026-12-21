@@ -1,7 +1,14 @@
-import React, {useEffect} from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Modal, Button } from 'semantic-ui-react';
+
+import { useRecord, useForwardLinkedRecords } from './api';
+import { useSmartTranslation } from './useSmartTranslation';
 import { Record } from './Record';
 
+// This id doesn't need to change on every render
+const TITLE_ID = "support-record-title";
+
+// Responsible for fetching and transforming data, then rendering the modal WITH supporting features like header
 export const SupportRecordData = ({
   mexId,
   title,
@@ -9,24 +16,55 @@ export const SupportRecordData = ({
   goBackFn,
   previousTitle
 }) => {
-
+  const titleRef = useRef(null);
+  const focusTitle = () => titleRef.current?.focus();
   useEffect(() => {
-    const modal = document.getElementById(`${mexId}-record`);
-    modal?.focus();
-  }, []);
+    focusTitle();
+  }, [mexId]);
+
+  const { data, isInitialLoading: loading, error } = useRecord(mexId);
+  const { data: forwardData, isInitialLoading: forwardLoading, error: forwardError } = useForwardLinkedRecords(data?.id);
+  const { smartT } = useSmartTranslation(data?.metadata?.resource_type?.id);
+
+  const values = useMemo(() => ({
+    ...data?.normalised,
+    ...forwardData?.linked_records,
+  }), [data, forwardData]);
+
+  const renderContent = () => {
+    // Should we translate these?
+    if (loading || forwardLoading) return <p role="status">Loading… {mexId}</p>;
+    if (error) return <p role="alert" style={{ color: "red" }}>Error: {error.message}</p>;
+
+    return (
+      <>
+        {/* Don't prevent render if just the forwardLinks aren't available?  */}
+        {forwardError && <p role="alert" className="muted">Linked records could not be loaded.</p>}
+        <Record
+          key={mexId}
+          getLabel={smartT}
+          language={window.APP_CONFIG?.current_lang}
+          mexId={mexId}
+          recordId={data.id}
+          values={values}
+        />
+      </>
+    );
+  };
 
   return (
     <Modal
-      id={`${mexId}-record`}
-      open={true}
-      className="right very wide custom-modal"
-      size="large"
-      role="dialog"
       aria-modal="true"
-      aria-labelledby={`${mexId}-record-title`}
+      aria-labelledby={TITLE_ID}
+      className="right very wide custom-modal"
       closeOnDimmerClick={true}
       closeOnEscape={true}
+      id={`${mexId}-record`}
       onClose={closeModalFn}
+      onMount={focusTitle}
+      open={true}
+      role="dialog"
+      size="large"
     >
       <div className="custom-modal-header">
         <Button
@@ -52,12 +90,16 @@ export const SupportRecordData = ({
 
       <Modal.Content className="content">
         <div className="scrolling"
-             style={{ maxHeight: '85vh', overflowY: "scroll" }}
-             role="region"
-             tabIndex={-1}
-             aria-label="Record content"
+          style={{ maxHeight: '85vh', overflowY: "scroll" }}
+          role="region"
+          tabIndex={-1}
+          aria-label="Record content"
         >
-          <Record mexId={mexId} title={title} />
+          {/* Header component doesn't seem to forwardRef so style a native h3 instead */}
+          <h3 className="ui header" id={TITLE_ID} tabIndex={-1} ref={titleRef}>
+            {title}
+          </h3>
+          {renderContent()}
         </div>
       </Modal.Content>
     </Modal>
