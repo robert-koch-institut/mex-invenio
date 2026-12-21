@@ -85,14 +85,6 @@
                              role="presentation"/> {{ _(config.UI_SETTINGS[v.core].label) }}</span>&nbsp;{{ combined_title }}</div>
         </a>
         {%- else -%}
-            <button
-            type="button"
-            class="ui button link-like"
-            data-record-id="{{ v.url }}"
-            onclick="supportRecordHandler('{{ v.url }}', '{{ combined_title }}')"
-            >
-            {{ combined_title }}
-            </button>
         {%- endif -%}
     {%- else -%}
         {%- if (max_str_length) -%}

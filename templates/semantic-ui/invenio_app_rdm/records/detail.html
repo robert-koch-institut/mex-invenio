@@ -295,11 +295,5 @@ it under the terms of the MIT License; see LICENSE file for more details.
 
     window.addEventListener('DOMContentLoaded', updateCardStyles);
     window.addEventListener('resize', updateCardStyles);
-
-    const supportRecordHandler = (mex_id, combined_title) => {
-      window.dispatchEvent(
-        new CustomEvent("supportRecord:update", { detail: { mex_id, combined_title } })
-      );
-    };
   </script>
 {%- endblock javascript %}

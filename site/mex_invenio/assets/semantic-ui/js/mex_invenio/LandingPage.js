@@ -8,7 +8,7 @@ import { queryClient } from "./api";
 
 import I18nWrapper from "./I18nWrapper";
 import { CardRenderer } from "./cards";
-import { SupportRecordRoot } from "./SupportRecordContainer";
+import { SupportRecordProvider } from "./supportModal";
 
 export const LandingPageCards = () => {
   // Read the Jinja props once and clear the placeholders. This only runs
@@ -32,14 +32,14 @@ export const LandingPageCards = () => {
 export const LandingPage = () => (
   <QueryClientProvider client={queryClient}>
     <I18nWrapper>
-      <LandingPageCards />
-      <SupportRecordRoot />
+      <SupportRecordProvider>
+        <LandingPageCards />
+      </SupportRecordProvider>
     </I18nWrapper>
   </QueryClientProvider>
 );
 
-// Mount into the existing #support-record div for now, so the layout is unchanged.
-const root = document.getElementById("support-record");
+const root = document.getElementById("landing-page-root");
 
 if (root) {
   ReactDOM.render(<LandingPage />, root);

@@ -11,10 +11,6 @@
                 {%- block toptags -%}
                 {%- endblock -%}
 
-                {%- block supportrecords %}
-                    <div id="support-record"></div>
-                {%- endblock -%}
-
                 {%- block title -%}
                 <section id="record-title-section">
                     <div class="first-line">
@@ -76,3 +72,6 @@
         </div>
     </div>
 </div>
+
+{# Provide the div for the react landing page to mount onto #}
+<div id="landing-page-root"></div>
