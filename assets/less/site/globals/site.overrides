@@ -116,6 +116,9 @@ code {
     padding: 1rem 0.5rem 0.5rem 0.5rem;
     box-sizing: border-box;
 
+    // Lets the card's contents respond to the card's own width (see @container below)
+    container-type: inline-size;
+
     &:not(.card--only-layout) {
         background-color: @whiteBackground;
         border: 1px solid @highlightColor;
@@ -189,7 +192,9 @@ code {
 
         .card-props-p {
             display: grid;
-            grid-template-columns: 30% 1fr;
+            // Label column is 30%, but grows to fit its longest word rather than
+            // overflowing, so labels are never cut off. Replaces updateCardStyles.
+            grid-template-columns: minmax(min-content, 30%) 1fr;
             gap: 1rem;
             align-items: flex-start;
 
@@ -201,6 +206,9 @@ code {
                 font-weight: 600;
                 margin-top: 0;
                 margin-bottom: 0;
+                // Break long compound words (e.g. German) at proper hyphenation points
+                // RELIES on <html lang="de"> etc
+                hyphens: auto;
             }
 
             &.vertical, &.forced-vertical {
@@ -232,6 +240,15 @@ code {
                     word-break: break-word;
                 }
             }
+        }
+    }
+
+    // Narrow cards stack label above value, like the old JS "vertical" class.
+    // Same selector depth as the rule above so it wins on source order.
+    @container (max-width: 22rem) {
+        .card-props .card-props-p {
+            grid-template-columns: 100%;
+            gap: 0;
         }
     }
 
