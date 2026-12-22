@@ -1,76 +1,90 @@
-
-
-<div class="edit-btn"><a id="edit-record" class="button edit"
-                         href="https://mex-editor.rki.local/item/{{ record.custom_fields['mex:identifier'] }}"
-                         target="_blank">{{ _('Edit this record') }}</a></div>
+<div class="edit-btn">
+  <a
+    id="edit-record"
+    class="button edit"
+    href="https://mex-editor.rki.local/item/{{ record.custom_fields['mex:identifier'] }}"
+    target="_blank"
+  >
+    {{ _('Edit this record') }}
+  </a>
+</div>
 <div class="ui container" id="hide_if_empty">
-    <div class="ui relaxed reversed mobile grid mt-5">
-        <div class="two column row top-padded">
-            <article class="eleven wide computer sixteen wide tablet sixteen wide mobile column main-record-content">
+  <div class="ui relaxed reversed mobile grid mt-5">
+    <div class="two column row top-padded">
+      <article class="eleven wide computer sixteen wide tablet sixteen wide mobile column main-record-content">
+        {%- block toptags -%}
+        {%- endblock -%}
 
-                {%- block toptags -%}
-                {%- endblock -%}
-
-                {%- block title -%}
-                <section id="record-title-section">
-                    <div class="first-line">
-                        <h1 id="record-title" class="wrap-overflowing-text">{{ display_values(data[special_field("TITLE")]) }}</h1>
-                    </div>
-
-                    {% if "ALTERNATIVE_TITLE" in config.UI_SETTINGS[resource_type].special_fields and special_field("ALTERNATIVE_TITLE") in data  %}
-                        <h2 id="record-alttitle" class="alttitle wrap-overflowing-text">{{ display_values(data[special_field("ALTERNATIVE_TITLE")]) }}</h2>
-                    {% endif %}
-                </section>
-                {%- endblock title -%}
-
-                {%- block description -%}
-                {%- endblock -%}
-
-                {%- block lang_and_date -%}
-                {%- endblock -%}
-
-                <div class="ui divider"></div>
-                {%- include "invenio_app_rdm/records/details/components/includes/showMissingValues.html" -%}
-                {%- block extids -%}
-                {%- endblock -%}
-
-                <section id="record-card" class="record-cards">
-                    {%- set column = "main" -%}
-                    {%- include "invenio_app_rdm/records/details/components/card_wrapper.html" with context %}
-                </section>
-
-            </article>
-
-            <aside class="five wide computer column sixteen wide tablet sixteen wide mobile sidebar record-cards vertical"
-                   aria-label="{{ _('Record details') }}">
-                {%- set column = "side_bar" -%}
-                {%- include "invenio_app_rdm/records/details/components/card_wrapper.html" with context %}
-                {% block record_sidebar %}
-                    {%- include "invenio_app_rdm/records/details/side_bar.html" %}
-                {% endblock record_sidebar %}
-            </aside>
-        </div>
-    </div>
-
-    <div class="ui container">
-        <div class="ui relaxed grid">
-            <div class="two column row">
-                <div class="sixteen wide tablet eleven wide computer column">
-                    {%- block jump -%}
-                        <div class="ui grid">
-                            <div class="centered row rel-mt-1">
-                                <button id="jump-btn" class="jump-to-top ui button labeled icon"
-                                        aria-label="{{ _('Jump to top of page') }}">
-                                    <i class="arrow alternate circle up outline icon"></i>
-                                    {{ _("Jump up") }}
-                                </button>
-                            </div>
-                        </div>
-                    {%- endblock jump -%}
-                </div>
+        {%- block title -%}
+          <section id="record-title-section">
+            <div class="first-line">
+              <h1 id="record-title" class="wrap-overflowing-text">{{ display_values(data[special_field("TITLE")]) }}</h1>
             </div>
+
+            {% if "ALTERNATIVE_TITLE" in config.UI_SETTINGS[resource_type].special_fields and special_field("ALTERNATIVE_TITLE") in data  %}
+              <h2 id="record-alttitle" class="alttitle wrap-overflowing-text">{{ display_values(data[special_field("ALTERNATIVE_TITLE")]) }}</h2>
+            {% endif %}
+          </section>
+        {%- endblock title -%}
+
+        {%- block description -%}
+        {%- endblock -%}
+
+        {%- block lang_and_date -%}
+        {%- endblock -%}
+
+        <div class="ui divider"></div>
+          {%- include "invenio_app_rdm/records/details/components/includes/showMissingValues.html" -%}
+          {%- block extids -%}
+          {%- endblock -%}
+
+        <section id="record-card" class="record-cards">
+          <div data-card-column="main">
+            {%- for card in landing_page.columns.main %}
+              {%- include "invenio_app_rdm/records/details/components/cards/card-placeholder.html" %}
+            {%- endfor %}
+          </div>
+        </section>
+
+      </article>
+
+      <aside
+        class="five wide computer column sixteen wide tablet sixteen wide mobile sidebar record-cards vertical"
+        aria-label="{{ _('Record details') }}"
+      >
+        {# React replaces everything in this slot. Keep other sidebar content outside it. #}
+        <div data-card-column="side_bar">
+          {%- for card in landing_page.columns.side_bar %}
+            {%- include "invenio_app_rdm/records/details/components/cards/card-placeholder.html" %}
+          {%- endfor %}
         </div>
+        {% block record_sidebar %}
+          {%- include "invenio_app_rdm/records/details/side_bar.html" %}
+        {% endblock record_sidebar %}
+      </aside>
+      </aside>
     </div>
+  </div>
+
+  <div class="ui container">
+    <div class="ui relaxed grid">
+      <div class="two column row">
+        <div class="sixteen wide tablet eleven wide computer column">
+          {%- block jump -%}
+            <div class="ui grid">
+              <div class="centered row rel-mt-1">
+                <button id="jump-btn" class="jump-to-top ui button labeled icon"
+                        aria-label="{{ _('Jump to top of page') }}">
+                  <i class="arrow alternate circle up outline icon"></i>
+                  {{ _("Jump up") }}
+                </button>
+              </div>
+            </div>
+          {%- endblock jump -%}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 {#

@@ -46,12 +46,12 @@ Linked values (forward and backwards) are not included. Cards
 fetch them from the display data API.
 
 The payload is written once to `#landing-page-root` as
-`data-landing-page`. Each card's slot is rendered by
-`react-configured-card.html` with that card's config as
-`data-props` and a placeholder until React loads.
+`data-landing-page`. Jinja renders one slot per column
+(`data-card-column`) containing a placeholder for each card, built
+from the same payload.
 
-`LandingPage` reads the shared values and portals a `CardRenderer`
-into each slot with `{ ...shared, ...cardConfig }`.
+`LandingPage` portals each column's cards into its slot, rendering
+`CardRenderer` with `{ ...shared, ...cardConfig }`.
 
 ```text
 UI_SETTINGS
@@ -60,7 +60,7 @@ UI_SETTINGS
 build_landing_page()  ->  data-landing-page on #landing-page-root
     |
     v
-card_wrapper.html / react-configured-card.html (slots + placeholders)
+core_landing_page.html (column slots + placeholders)
     |
     v
 LandingPage (single root, portals into slots)
@@ -72,7 +72,7 @@ CardRenderer
 GenericCard / GroupedCard / Custom renderer
 ```
 
-The per-card slots are temporary, until React owns the page layout.
+The column slots are temporary, until React owns the page layout.
 
 ## Linked display data
 
@@ -218,6 +218,9 @@ The current approach provides a foundation for further changes:
   into `CardRenderer`.
 - Optionally fetch record values from an API in parallel instead of
   embedding them in the page.
+- Make card width explicit in `UI_SETTINGS` (e.g. `"span": "full"`) instead of
+  relying on flex-grow and GroupedCard's hardcoded `long` class.
+- Potentially include some way to set max (responsive) column count in the config
 
 These changes can be undertaken independently of the initial
 migration of individual cards.

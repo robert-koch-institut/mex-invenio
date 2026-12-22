@@ -1,4 +1,0 @@
-{% extends "invenio_app_rdm/records/details/components/cards/react-card.html" %}
-
-{# Props come from the backend landing page config, not built in Jinja #}
-{% set props = landing_page.columns[column] | selectattr("name", "equalto", card_name) | first %}

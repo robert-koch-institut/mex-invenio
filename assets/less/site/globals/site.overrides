@@ -103,6 +103,14 @@ code {
     height: 1.4rem;
 }
 
+// Card width is currently not config controlled. Cards default to half width, but flex-grow makes a card
+// that ends up alone on a row stretch to full width. GroupedCard forces `.long` which stretches by default instead.
+// TODO Make width explicit: an optional "span" per card in UI_SETTINGS (e.g. 1 or "full"),
+//  passed through the landing page config and applied as a class by CardContainer
+//  (e.g. card--full). Then use flex: 0 1 <column width> here so lone cards keep their
+//  width, and drop the hardcoded `long` from GroupedCard.
+//  If the column count becomes configurable (e.g. a per-column maxColumns), set a CSS variable on the column slot
+// and change column width from that. Keep responsiveness in CSS, media queries can cap the maximum count (e.g. 1 on mobile).
 .card {
     flex: 1 1 calc(50% - 0.7rem);
     padding: 1rem 0.5rem 0.5rem 0.5rem;
@@ -329,8 +337,8 @@ code {
     flex-wrap: wrap;
     gap: 1.4rem;
 
-    // TODO Temporary: React card mount points should not affect layout.
-    > [data-mex-card] {
+    // TODO Temporary: column slots for React cards should not affect layout.
+    > [data-card-column] {
         display: contents;
     }
 

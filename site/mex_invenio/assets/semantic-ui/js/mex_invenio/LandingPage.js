@@ -1,5 +1,4 @@
-// Single React root for the landing page. Cards are still laid out by Jinja,
-// so for now we portal them into their existing [data-mex-card] elements.
+// Single React root for the landing page. Layout is still Jinja, so each column's cards are portalled into a slot.
 import React, { useState } from "react";
 import ReactDOM from "react-dom";
 
@@ -10,31 +9,39 @@ import I18nWrapper from "./I18nWrapper";
 import { CardRenderer } from "./cards";
 import { SupportRecordProvider } from "./supportModal";
 
-export const LandingPageCards = ({ shared }) => {
-  // Read the Jinja props once and clear the placeholders. This only runs
-  // once i18n is ready, so the Jinja placeholder stays visible until then.
-  // This is a temporary hack... when react is rendering ALL cards this won't be necessary.
-  const [cards] = useState(() =>
-    Array.from(document.querySelectorAll("[data-mex-card]"), element => {
-      // Card props win over the shared page props (recordId, language, values...)
-      const props = { ...shared, ...JSON.parse(element.dataset.props) };
+const CardColumn = ({ cards, shared }) =>
+  cards.map(({ name, ...card }) => (
+    // Card config destructured last to allow override of the shared page props (recordId, language, values...)
+    <CardRenderer key={name} {...shared} {...card} />
+  ));
+
+export const LandingPageCards = ({ columns, shared }) => {
+  // Find the column slots once and clear the Jinja placeholders. This only runs
+  // once i18n is ready, so the placeholders stay visible until then.
+  // Temporary until React owns the page layout.
+  const [slots] = useState(() =>
+    Object.keys(columns).map(column => {
+      const element = document.querySelector(`[data-card-column="${column}"]`);
       element.innerHTML = "";
-      return { element, props };
+      return { column, element };
     })
   );
 
-  return cards.map(({ element, props }, index) => (
-    <React.Fragment key={index}>
-      {ReactDOM.createPortal(<CardRenderer {...props} />, element)}
+  return slots.map(({ column, element }) => (
+    <React.Fragment key={column}>
+      {ReactDOM.createPortal(
+        <CardColumn cards={columns[column]} shared={shared} />,
+        element
+      )}
     </React.Fragment>
   ));
 };
 
-export const LandingPage = ({ shared }) => (
+export const LandingPage = ({ columns, shared }) => (
   <QueryClientProvider client={queryClient}>
     <I18nWrapper>
       <SupportRecordProvider>
-        <LandingPageCards shared={shared} />
+        <LandingPageCards columns={columns} shared={shared} />
       </SupportRecordProvider>
     </I18nWrapper>
   </QueryClientProvider>
@@ -43,7 +50,6 @@ export const LandingPage = ({ shared }) => (
 const root = document.getElementById("landing-page-root");
 
 if (root) {
-  // columns are only read by Jinja until cards are laid out from it
   const { columns, ...shared } = JSON.parse(root.dataset.landingPage);
-  ReactDOM.render(<LandingPage shared={shared} />, root);
+  ReactDOM.render(<LandingPage columns={columns} shared={shared} />, root);
 }
