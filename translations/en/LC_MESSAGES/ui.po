@@ -620,9 +620,3 @@ msgstr "Size"
 #: site/mex_invenio/templates/semantic-ui/mex_invenio/downloads.html:30
 msgid "downloadableFilesEmpty"
 msgstr "No downloadable files are currently available."
-
-msgid "View all {{count}} versions"
-msgstr "View all {{count}} versions"
-
-msgid "View all {{count}} versions_plural"
-msgstr "View all {{count}} versions"
