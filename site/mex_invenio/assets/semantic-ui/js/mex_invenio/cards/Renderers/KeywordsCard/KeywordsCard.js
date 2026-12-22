@@ -4,15 +4,21 @@ import { CardContainer, CardProperty, CardValue, DisplayValues } from "../../Car
 import { KeywordTags } from "./KeywordTags";
 
 export const KeywordsCard = ({
+  customFields = {},
   iconSrc,
-  keywords = [],
   language,
   pageSize = 3,
-  showTheme = true,
-  themes = [],
+  properties,
   title,
+  values = {},
 }) => {
   const { t } = useTranslation();
+
+  // Themes are normalised values. Keywords stay raw, because normalising
+  // groups them into a single entry.
+  const showTheme = properties.some(property => property.field === "mex:theme");
+  const themes = values["mex:theme"] ?? [];
+  const keywords = customFields["mex:keyword"] ?? [];
 
   const missing = !themes.length && !keywords.length;
 

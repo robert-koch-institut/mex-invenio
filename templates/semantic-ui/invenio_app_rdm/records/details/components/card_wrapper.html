@@ -1,5 +1,5 @@
 {# Cards not yet migrated to the backend config keep their own Jinja template. Temporary. #}
-{% set jinja_renderers = ["keywords", "variables"] %}
+{% set jinja_renderers = ["variables"] %}
 
 {% for card_name, card in config.UI_SETTINGS[resource_type][column].items() %}
   {% if card.renderer in jinja_renderers %}
