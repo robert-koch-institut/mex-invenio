@@ -11,13 +11,16 @@ import { ContactValue } from "./ContactValue";
 
 export const ContactCard = ({
   emptyLabel,
-  field,
   iconSrc,
   language,
   pageSize = 3,
+  properties,
   recordId,
   title,
 }) => {
+  // Contact cards show a single linked field from UI_SETTINGS
+  const field = properties[0].field;
+
   const {
     data,
     isInitialLoading: loading,
