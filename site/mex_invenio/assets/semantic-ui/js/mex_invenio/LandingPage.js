@@ -8,6 +8,7 @@ import { queryClient } from "./api";
 import I18nWrapper from "./I18nWrapper";
 import { CardRenderer } from "./cards";
 import { SupportRecordProvider } from "./supportModal";
+import { MissingValuesToggle } from "./MissingValuesToggle";
 
 const CardColumn = ({ cards, shared }) =>
   cards.map(({ name, labels, ...card }) => (
@@ -43,15 +44,25 @@ export const LandingPageCards = ({ columns, shared }) => {
   ));
 };
 
-export const LandingPage = ({ columns, shared }) => (
-  <QueryClientProvider client={queryClient}>
-    <I18nWrapper>
-      <SupportRecordProvider>
-        <LandingPageCards columns={columns} shared={shared} />
-      </SupportRecordProvider>
-    </I18nWrapper>
-  </QueryClientProvider>
-);
+export const LandingPage = ({ columns, shared }) => {
+
+  // Temporary slot until React owns the main column
+  const toggleSlot = document.getElementById("missing-values-toggle");
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <I18nWrapper>
+        <SupportRecordProvider>
+          {toggleSlot && ReactDOM.createPortal(
+            <MissingValuesToggle labels={shared.labels} />,
+            toggleSlot
+          )}
+          <LandingPageCards columns={columns} shared={shared} />
+        </SupportRecordProvider>
+      </I18nWrapper>
+    </QueryClientProvider>
+  );
+};
 
 const root = document.getElementById("landing-page-root");
 

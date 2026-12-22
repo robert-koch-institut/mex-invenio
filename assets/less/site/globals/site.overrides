@@ -362,6 +362,7 @@ code {
     &.vertical, &.forced-vertical {
         .card {
             flex: 0 0 100%;
+            width: 100%;
         }
     }
 }
@@ -488,17 +489,13 @@ aside {
     gap: 1rem;
     height: max-content;
 
-    .card {
-        flex: 0 0 100%;
+      .card {
+        flex: 0 0 auto;
         height: max-content;
     }
 }
 
 #missing_values_checkbox_wrapper {
-    #details-trigger {
-        display: flex;
-        align-items: center;
-    }
 
     /* Whole clickable area */
     .toggle {
@@ -1234,37 +1231,36 @@ aside {
     }
 }
 #landing_page {
-    #missing_values_checkbox_wrapper {
-        --details-padding: 0px;
+    // React slot for the toggle. Reserves its height so the page doesn't jump on mount
+    #missing-values-toggle {
+        min-height: 3.5rem;
+    }
 
+    #missing_values_checkbox_wrapper {
         display: flex;
+        flex-wrap: wrap;
         gap: 1rem;
         align-items: center;
-        position: relative;
         margin-bottom: 1.5rem;
 
-        &.details-open {
-            padding-bottom: var(--details-padding);
-        }
-
-        details {
+        .help-trigger {
+            background: none;
+            border: none;
+            padding: 0;
             cursor: pointer;
+            font: inherit;
 
-            p {
-                cursor: auto;
-                position: absolute;
-                top: 2.5rem;
-                right: 0;
-                left: 0;
-
-                margin: 0;
-                padding: 0 15px;
-                border-left: 1px solid #404565;
-            }
-
-            &[open] summary {
+            &[aria-expanded="true"] {
                 font-weight: bold;
             }
+        }
+
+        // Its own full-width row under the toggle and trigger. Wrapping does the layout, no JS
+        .help {
+            flex-basis: 100%;
+            margin: 0;
+            padding: 0 15px;
+            border-left: 1px solid #404565;
         }
 
         .checkbox.checkbox--missing-value {

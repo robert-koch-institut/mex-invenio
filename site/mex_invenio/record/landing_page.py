@@ -121,7 +121,15 @@ def build_landing_page(record: dict, data: dict) -> dict[str, Any]:
         "language": str(current_i18n.language),
         "pageSize": current_app.config.get("VALUES_DISPLAYED_DEFAULT", 3),
         # We have a standard "empty" label
-        "labels": {"empty": smart_translate(resource_type, "noValueProvided")},
+        "labels": {
+            "empty": smart_translate(resource_type, "noValueProvided"),
+            # Landing page defaults
+            "showMissingValues": gettext("showMissingValues"),
+            "missingValuesHelpTrigger": gettext("missingValuesHelpTrigger"),
+            "missingValuesHelp": gettext("missingValuesHelp"),
+            "on": gettext("toggleOn"),
+            "off": gettext("toggleOff"),
+        },
         # Normalised values for the config's own (non-linked) fields
         "values": {field: data[field] for field in fields if field in data},
         # Raw custom fields, as already served by the record JSON endpoint
