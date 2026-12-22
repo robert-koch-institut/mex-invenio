@@ -9,6 +9,7 @@ from invenio_rdm_records.resources.serializers import UIJSONSerializer
 from invenio_stats import current_stats
 
 from mex_invenio.record.data_processing import normalise_record_data
+from mex_invenio.record.landing_page import build_landing_page
 from mex_invenio.record.utils import _get_record_by_mex_id, has_landing_page
 
 
@@ -77,6 +78,7 @@ class MexRecord(MethodView):
                 record=record,
                 is_preview=False,
                 data=data,
+                landing_page=build_landing_page(record, data),
             )
 
         # Return normalised JSON for records without a dedicated landing page.

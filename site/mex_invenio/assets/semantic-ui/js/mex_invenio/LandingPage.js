@@ -10,13 +10,14 @@ import I18nWrapper from "./I18nWrapper";
 import { CardRenderer } from "./cards";
 import { SupportRecordProvider } from "./supportModal";
 
-export const LandingPageCards = () => {
+export const LandingPageCards = ({ shared }) => {
   // Read the Jinja props once and clear the placeholders. This only runs
   // once i18n is ready, so the Jinja placeholder stays visible until then.
   // This is a temporary hack... when react is rendering ALL cards this won't be necessary.
   const [cards] = useState(() =>
     Array.from(document.querySelectorAll("[data-mex-card]"), element => {
-      const props = JSON.parse(element.dataset.props);
+      // Card props win over the shared page props (recordId, language, values...)
+      const props = { ...shared, ...JSON.parse(element.dataset.props) };
       element.innerHTML = "";
       return { element, props };
     })
@@ -29,11 +30,11 @@ export const LandingPageCards = () => {
   ));
 };
 
-export const LandingPage = () => (
+export const LandingPage = ({ shared }) => (
   <QueryClientProvider client={queryClient}>
     <I18nWrapper>
       <SupportRecordProvider>
-        <LandingPageCards />
+        <LandingPageCards shared={shared} />
       </SupportRecordProvider>
     </I18nWrapper>
   </QueryClientProvider>
@@ -42,5 +43,7 @@ export const LandingPage = () => (
 const root = document.getElementById("landing-page-root");
 
 if (root) {
-  ReactDOM.render(<LandingPage />, root);
+  // columns are only read by Jinja until cards are laid out from it
+  const { columns, ...shared } = JSON.parse(root.dataset.landingPage);
+  ReactDOM.render(<LandingPage shared={shared} />, root);
 }

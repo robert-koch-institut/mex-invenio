@@ -73,5 +73,16 @@
     </div>
 </div>
 
-{# Provide the div for the react landing page to mount onto #}
-<div id="landing-page-root"></div>
+{#
+  Mount point for the React landing page.
+
+  data-landing-page has the translated card config plus the record's values
+  (normalised values and the raw custom_fields). This avoids an extra
+  round trip before cards render, but it does put the raw record into the page source.
+  Everything in it is already served to the same user by /records/mex/<id>/json.
+
+  In future we _could_ embed only the config here and have React fetch the record
+  values from an API endpoint in parallel with the display data requests. That keeps
+  the raw record out of the HTML, at the cost of one more request before cards render (but in parallel, so likely no additional time cost)
+#}
+<div id="landing-page-root" data-landing-page='{{ landing_page | tojson }}'></div>

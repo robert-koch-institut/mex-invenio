@@ -391,7 +391,7 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Theme & Keywords"),
                 "icon": "theme.svg",
-                "template": "react-keywords.html",
+                "renderer": "keywords",
                 "properties": [
                     # overwritten in the template
                     {"field": "mex:theme"},
@@ -402,7 +402,7 @@ UI_SETTINGS = {
             "coverage": {
                 "title": _("Data Representation & Coverage"),
                 "icon": "coverage.svg",
-                "template": "react-coverage.html",
+                "renderer": "coverage",
                 "properties": [
                     {"field": "mex:temporal", "label": _("temporal.singular")},
                     {"field": "mex:start", "label": _("start.singular")},
@@ -573,7 +573,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": _("Contact"),
-                "template": "react-contact.html",
+                "renderer": "contact",
                 "icon": "contact.svg",
                 "properties": [
                     {"field": "mex:contact"},
@@ -610,7 +610,8 @@ UI_SETTINGS = {
             "variables": {
                 "title": _("Variables"),
                 "icon": "variables.svg",
-                "template": "react-variables.html",
+                "renderer": "variables",
+                "emptyLabel": _("NoVariablesAssociatedWithThisDataset"),
                 "properties": [
                     {"field": "mex:usedIn", "is_backwards_linked": True},
                 ],
@@ -720,7 +721,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": _("contact.singular"),
-                "template": "react-contact.html",
+                "renderer": "contact",
                 "icon": "contact.svg",
                 "properties": [
                     {"field": "mex:contact"},
@@ -766,7 +767,7 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Keywords"),
                 "icon": "theme.svg",
-                "template": "react-keywords.html",
+                "renderer": "keywords",
                 "properties": [
                     {"field": "mex:keyword"},
                 ],
