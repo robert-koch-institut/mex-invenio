@@ -10,16 +10,20 @@ import { getDisplayTitle } from "../displayUtils";
 
 // TODO in theory the idea of a CardRenderer with "explore" leading to a search page isn't specific to variables... we could generalise this. That way the renderer TYPE is easy to configure, and we could hand this to another institution almost exactly the same, still allowing for fully custom card renderers. (Might need some sort of loader config)
 export const VariablesCard = ({
+  customFields = {},
   emptyLabel,
-  exploreLabel,
-  field,
   iconSrc,
+  labels = {},
   language,
-  mexId,
   pageSize = 3,
+  properties,
   recordId,
   title,
 }) => {
+  // Variables are a single backwards linked field in the config
+  const field = properties[0].field;
+  const mexId = customFields["mex:identifier"];
+
   const [showAll, setShowAll] = useState(false);
 
   const { preview, full } = usePreviewBackwardsLinkedQueries(
@@ -74,7 +78,7 @@ const items = data?.items ?? [];
             className="ui button primary link-like-button"
             style={{ marginTop: "1rem" }}
           >
-            {exploreLabel}
+            {labels.explore}
           </a>
         )}
       </CardProperty>

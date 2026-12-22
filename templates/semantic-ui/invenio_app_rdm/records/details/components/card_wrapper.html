@@ -1,10 +1,3 @@
-{# Cards not yet migrated to the backend config keep their own Jinja template. Temporary. #}
-{% set jinja_renderers = ["variables"] %}
-
-{% for card_name, card in config.UI_SETTINGS[resource_type][column].items() %}
-  {% if card.renderer in jinja_renderers %}
-    {%- include "invenio_app_rdm/records/details/components/cards/react-" ~ card.renderer ~ ".html" with context -%}
-  {% else %}
-    {%- include "invenio_app_rdm/records/details/components/cards/react-configured-card.html" with context -%}
-  {% endif %}
+{% for card_name in config.UI_SETTINGS[resource_type][column] %}
+  {%- include "invenio_app_rdm/records/details/components/cards/react-configured-card.html" with context -%}
 {% endfor %}

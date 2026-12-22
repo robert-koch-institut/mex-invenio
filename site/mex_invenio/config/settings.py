@@ -612,6 +612,7 @@ UI_SETTINGS = {
                 "icon": "variables.svg",
                 "renderer": "variables",
                 "emptyLabel": _("NoVariablesAssociatedWithThisDataset"),
+                "labels": {"explore": _("exploreVariables")},
                 "properties": [
                     {"field": "mex:usedIn", "is_backwards_linked": True},
                 ],

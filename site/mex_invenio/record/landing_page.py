@@ -65,6 +65,12 @@ def _card(name: str, card: dict, resource_type: str) -> dict[str, Any]:
     if "emptyLabel" in card:
         result["emptyLabel"] = gettext(card["emptyLabel"])
 
+    # Renderer-specific labels, all translated
+    if "labels" in card:
+        result["labels"] = {
+            key: gettext(msgid) for key, msgid in card["labels"].items()
+        }
+
     if grouped:
         result["components"] = [
             {

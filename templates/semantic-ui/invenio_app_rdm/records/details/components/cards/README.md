@@ -24,33 +24,46 @@ through dedicated API endpoints is intended to:
 
 ## Current implementation
 
-As an incremental migration, the landing page structure remains
-controlled by Jinja, but individual MEx cards are rendered using
-React.
+As an incremental migration, the landing page layout remains
+controlled by Jinja, but MEx cards are rendered by a single React
+root (`LandingPage.js`).
 
-The `UI_SETTINGS` configuration continues to determine which cards
-are displayed, their positions and their metadata properties.
+`UI_SETTINGS` continues to determine which cards are displayed,
+their positions and their metadata properties.
 
-Rather than rendering the complete card, Jinja prepares its props
-and provides a mount point using `react-card.html`.
+`build_landing_page()` (`site/mex_invenio/record/landing_page.py`)
+turns the configuration into a serialisable payload, translating
+labels on the backend. It knows nothing about individual card
+types. The payload contains:
 
-The JavaScript `mountCards` function discovers these mount points
-and mounts the appropriate React renderer using `CardRenderer`.
+- `columns`: the cards for `main` and `side_bar`, in configuration
+  order, each with its translated config and `renderer`.
+- Shared page values: `recordId`, `language`, `pageSize`, the
+  default `emptyLabel`, normalised `values` for the configured
+  non-linked fields, and the record's raw `customFields`.
+
+Linked values (forward and backwards) are not included. Cards
+fetch them from the display data API.
+
+The payload is written once to `#landing-page-root` as
+`data-landing-page`. Each card's slot is rendered by
+`react-configured-card.html` with that card's config as
+`data-props` and a placeholder until React loads.
+
+`LandingPage` reads the shared values and portals a `CardRenderer`
+into each slot with `{ ...shared, ...cardConfig }`.
 
 ```text
 UI_SETTINGS
     |
     v
-card_wrapper.html
+build_landing_page()  ->  data-landing-page on #landing-page-root
     |
     v
-Generic or custom card template
+card_wrapper.html / react-configured-card.html (slots + placeholders)
     |
     v
-react-card.html
-    |
-    v
-mountCards()
+LandingPage (single root, portals into slots)
     |
     v
 CardRenderer
@@ -59,11 +72,7 @@ CardRenderer
 GenericCard / GroupedCard / Custom renderer
 ```
 
-This is an intermediate architecture. The individually mounted
-React roots allow the cards to be migrated without replacing the
-entire landing page at the same time.
-
-The eventual goal is to replace this with a full react landing page.
+The per-card slots are temporary, until React owns the page layout.
 
 ## Linked display data
 
@@ -91,9 +100,8 @@ These endpoints use the Invenio record identifier, rather than
 the MEx identifier.
 
 React Query manages the fetching and caching of display data.
-Although the cards currently have separate React roots, they
-share a single query client, allowing cards to reuse the same
-forward display data request.
+All cards are rendered within one React root and share a single
+query client, so cards reuse the same forward display data request.
 
 Backwards-linked records are initially fetched as a preview.
 The complete list is requested when the user expands it.
@@ -164,12 +172,13 @@ requirement can be met through:
    display behaviour.
 4. A new custom renderer.
 
-New custom renderers should be registered in `CardRenderer.js`
-and supplied with an appropriate template to prepare their props.
+New custom renderers should be registered in `CardRenderer.js` and
+selected with `renderer` in `UI_SETTINGS`. No template is required.
 
-The template should extend `react-card.html`, or
-`react-generic-card.html` if the generic property configuration
-is applicable.
+Renderers receive the card's config and the shared page values, and
+should derive what they need from those (for example from
+`properties`, `values`, `customFields` or `labels`) rather than
+requiring new backend props.
 
 ## Separation of responsibilities
 
@@ -181,8 +190,10 @@ model, configuration and presentation layers.
 - **Backend services** resolve records and their relationships.
 - **UI_SETTINGS** describes which metadata should be presented
   and how the landing page is configured.
-- **Jinja templates** currently prepare serialisable props,
-  translate configured labels and provide React mount points.
+- **`build_landing_page()`** translates configured labels and
+  serialises the card configuration and record values for React.
+- **Jinja templates** currently provide the page layout, card slots
+  and loading placeholders.
 - **React components** implement presentation, interaction and
   display-specific transformations.
 
@@ -195,17 +206,18 @@ for display.
 
 The current approach provides a foundation for further changes:
 
-- Migrate the supporting record display to dynamically resolved
-  linked display data.
-- Consolidate card configuration into a shared landing page
-  configuration payload.
-- Move towards a single React root for the landing page rather
-  than mounting cards individually.
 - Investigate more extensible registration and composition of
   custom renderers.
 - Remove dependencies on indexed display data where possible.
 - Evaluate the performance and accessibility implications of
   client-side record rendering.
+- Lay out the cards in React from `columns`, removing the per-card
+  slots, then move the page header into React.
+- Generalise keywords as a property-level `display: "tags"` option.
+- Allow the institution's entry point to inject its custom renderers
+  into `CardRenderer`.
+- Optionally fetch record values from an API in parallel instead of
+  embedding them in the page.
 
 These changes can be undertaken independently of the initial
 migration of individual cards.

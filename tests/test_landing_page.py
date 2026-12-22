@@ -31,6 +31,9 @@ def test_build_landing_page(base_app):
     assert by_name["legal"]["renderer"] == "generic"
     assert by_name["relatedResources"]["renderer"] == "grouped"
 
+    assert by_name["variables"]["emptyLabel"]
+    assert by_name["variables"]["labels"]["explore"]
+
     # Own values are sent, linked fields are fetched by the frontend
     assert page["values"]["mex:hasPurpose"] == purpose
     assert "mex:contact" not in page["values"]

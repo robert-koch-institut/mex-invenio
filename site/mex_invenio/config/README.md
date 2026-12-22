@@ -119,27 +119,28 @@ Three approaches to card rendering are supported:
   properties using the default React card renderer.
 - **Grouped cards** — display multiple sections of metadata
   properties within a single card.
-- **Custom cards** — use a dedicated template to configure a
-  specialised card renderer.
+- **Custom cards** — set `renderer` to select a specialised React
+  card renderer.
 
 #### Card configuration
 
-| Key | Required | Type | Description |
-|---|---|---|---|
-| `<card_id>` | Yes | str | Identifier of the card within its column. |
-| `title` | Yes | str | Display title of the card. |
-| `icon` | Yes | str | Icon filename, relative to `static/icons/`. |
-| `template` | No | str | Custom template used instead of the default card template. |
-| `type` | No | str | Set to `"container"` to render a grouped card. |
-| `properties` | For generic cards | list[dict] | Metadata properties displayed by the card. |
-| `components` | For grouped cards | list[dict] | Sections displayed within the card. |
+| Key          | Required          | Type           | Description                                                                                                                        |
+|--------------|-------------------|----------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `<card_id>`  | Yes               | str            | Identifier of the card within its column.                                                                                          |
+| `title`      | Yes               | str            | Display title of the card.                                                                                                         |
+| `icon`       | Yes               | str            | Icon filename, relative to `static/icons/`.                                                                                        |
+| `renderer`   | No                | str            | Name of a custom React renderer registered in `CardRenderer.js` (e.g. `"contact"`). Defaults to the generic or grouped renderer.   |
+| `emptyLabel` | No                | str            | Card-level message for missing values, overriding the `noValueProvided` default.                                                   |
+| `labels`     | No                | dict[str, str] | Extra labels for the renderer, translated on the backend and passed to it as `labels` (e.g. `{"explore": _("exploreVariables")}`). || `type` | No | str | Set to `"container"` to render a grouped card. |
+| `properties` | For generic cards | list[dict]     | Metadata properties displayed by the card.                                                                                         |
+| `components` | For grouped cards | list[dict]     | Sections displayed within the card.                                                                                                |
 
 Custom card renderers may have additional configuration
 requirements.
 
 #### Generic cards
 
-Generic cards are the default when no custom template or container
+Generic cards are the default when no custom renderer or container
 type has been specified.
 
 ```json
@@ -207,26 +208,27 @@ card renderers or further nested groups.
 
 #### Custom cards
 
-A custom card template can be specified where the generic or
-grouped renderer does not provide the required functionality.
+A custom renderer can be specified where the generic or grouped
+renderer does not provide the required functionality.
 
 ```json
-"contact": {
-    "title": _("Contact"),
-    "icon": "contact.svg",
-    "template": "react-contact.html",
+"variables": {
+    "title": _("Variables"),
+    "icon": "variables.svg",
+    "renderer": "variables",
+    "emptyLabel": _("NoVariablesAssociatedWithThisDataset"),
+    "labels": {"explore": _("exploreVariables")},
     "properties": [
-        {"field": "mex:contact"},
+        {"field": "mex:usedIn", "is_backwards_linked": True},
     ],
 },
 ```
 
-Custom card templates are located in:
-
-`templates/semantic-ui/invenio_app_rdm/records/details/components/cards/`
-
-The custom template prepares the props required by its React
-renderer and provides the mount point for that renderer.
+No template is needed. Every card receives the same props: its
+configuration (with labels translated on the backend), plus shared
+page values such as the record id, language and record values.
+The renderer picks out what it needs. See
+`templates/semantic-ui/invenio_app_rdm/records/details/components/cards/README.md`.
 
 ### 🧩 Properties
 
@@ -301,7 +303,7 @@ UI_SETTINGS = {
         "side_bar": {
             "contact": {
                 "title": "Contact",
-                "template": "react-contact.html",
+                "renderer": "contact",
                 "icon": "contact.svg",
                 "properties": [{"field": "mex:contact"}],
             },
