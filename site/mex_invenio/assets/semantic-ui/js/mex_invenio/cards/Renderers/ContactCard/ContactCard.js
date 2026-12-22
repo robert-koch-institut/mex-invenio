@@ -10,7 +10,7 @@ import { ContactReminder } from "./ContactReminder";
 import { ContactValue } from "./ContactValue";
 
 export const ContactCard = ({
-  emptyLabel,
+  labels = {},
   iconSrc,
   language,
   pageSize = 3,
@@ -54,7 +54,7 @@ export const ContactCard = ({
           />
         ) : (
           <CardValue>
-            <i className="muted">{emptyLabel}</i>
+            <i className="muted">{labels.empty}</i>
           </CardValue>
         )}
       </CardProperty>

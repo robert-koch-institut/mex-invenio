@@ -124,16 +124,14 @@ Three approaches to card rendering are supported:
 
 #### Card configuration
 
-| Key          | Required          | Type           | Description                                                                                                                        |
-|--------------|-------------------|----------------|------------------------------------------------------------------------------------------------------------------------------------|
-| `<card_id>`  | Yes               | str            | Identifier of the card within its column.                                                                                          |
-| `title`      | Yes               | str            | Display title of the card.                                                                                                         |
-| `icon`       | Yes               | str            | Icon filename, relative to `static/icons/`.                                                                                        |
-| `renderer`   | No                | str            | Name of a custom React renderer registered in `CardRenderer.js` (e.g. `"contact"`). Defaults to the generic or grouped renderer.   |
-| `emptyLabel` | No                | str            | Card-level message for missing values, overriding the `noValueProvided` default.                                                   |
-| `labels`     | No                | dict[str, str] | Extra labels for the renderer, translated on the backend and passed to it as `labels` (e.g. `{"explore": _("exploreVariables")}`). || `type` | No | str | Set to `"container"` to render a grouped card. |
-| `properties` | For generic cards | list[dict]     | Metadata properties displayed by the card.                                                                                         |
-| `components` | For grouped cards | list[dict]     | Sections displayed within the card.                                                                                                |
+| Key          | Required          | Type           | Description                                                                                                                      |
+|--------------|-------------------|----------------|----------------------------------------------------------------------------------------------------------------------------------|
+| `<card_id>`  | Yes               | str            | Identifier of the card within its column.                                                                                        |
+| `title`      | Yes               | str            | Display title of the card.                                                                                                       |
+| `icon`       | Yes               | str            | Icon filename, relative to `static/icons/`.                                                                                      |
+| `renderer`   | No                | str            | Name of a custom React renderer registered in `CardRenderer.js` (e.g. `"contact"`). Defaults to the generic or grouped renderer. |
+| `labels`     | No                | dict[str, str] | Translated labels passed to the renderer as `labels`. `empty` overrides the default "no value" message for the card.             || `properties` | For generic cards | list[dict]     | Metadata properties displayed by the card.                                                                                         |
+| `components` | For grouped cards | list[dict]     | Sections displayed within the card.                                                                                              |
 
 Custom card renderers may have additional configuration
 requirements.
@@ -216,8 +214,10 @@ renderer does not provide the required functionality.
     "title": _("Variables"),
     "icon": "variables.svg",
     "renderer": "variables",
-    "emptyLabel": _("NoVariablesAssociatedWithThisDataset"),
-    "labels": {"explore": _("exploreVariables")},
+    "labels": {
+      "explore": _("exploreVariables"),
+      "empty": _("NoVariablesAssociatedWithThisDataset")
+    },
     "properties": [
         {"field": "mex:usedIn", "is_backwards_linked": True},
     ],
@@ -241,21 +241,22 @@ display options.
     {"field": "mex:license", "label": "License"},
     {
         "field": "mex:method",
-        "emptyLabel": _("methodNotProvided"),
+        "labels": {
+          "empty": _("methodNotProvided")
+        },
     },
 ]
 ```
 
-| Key | Required | Type | Description |
-|---|---|---|---|
-| `field` | Yes | str | Metadata field (e.g. `mex:creator`). Custom renderers may also support derived display properties. |
-| `label` | No | str | Display label. If omitted, values are displayed without a label. |
-| `context` | No | str | Translation context for the property label. Defaults to the current entity type. |
-| `emptyLabel` | No | str | Custom message displayed when the property has no values. Defaults to the `noValueProvided` translation. |
-| `is_backwards_linked` | No | bool | Indicates that the property represents the inverse of the specified relationship. Defaults to `False`. |
-| `prefixes` | No | list[str] | Recognised URI prefixes used when normalising external link values. |
+| Key        | Required | Type           | Description                                                                                        |
+|------------|----------|----------------|----------------------------------------------------------------------------------------------------|
+| `field`    | Yes      | str            | Metadata field (e.g. `mex:creator`). Custom renderers may also support derived display properties. |
+| `label`    | No       | str            | Display label. If omitted, values are displayed without a label.                                   |
+| `context`  | No       | str            | Translation context for the property label. Defaults to the current entity type.                   |
+| `labels`   | No       | dict[str, str] | Translated labels for the property. `empty` overrides the card's "no value" message.               || `is_backwards_linked` | No | bool | Indicates that the property represents the inverse of the specified relationship. Defaults to `False`. |
+| `prefixes` | No       | list[str]      | Recognised URI prefixes used when normalising external link values.                                |
 
-The `emptyLabel` property changes the message displayed for missing
+`labels.empty` changes the message displayed for missing
 values, but does not affect whether the property is hidden when
 missing metadata is hidden.
 

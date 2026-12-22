@@ -8,7 +8,7 @@ import {
 import { useCardData } from "../useCardData";
 
 export const GenericCard = ({
-  emptyLabel,
+  labels = {},
   iconSrc,
   language,
   pageSize = 3,
@@ -45,7 +45,7 @@ export const GenericCard = ({
         <ResolvedCardProperty
           key={`${property.field}-${Boolean(property.isBackwardsLinked)}`}
           property={property}
-          emptyLabel={emptyLabel}
+          labels={labels}
           language={language}
           pageSize={pageSize}
           recordId={recordId}

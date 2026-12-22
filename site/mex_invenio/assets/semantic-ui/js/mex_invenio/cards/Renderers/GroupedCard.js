@@ -12,7 +12,7 @@ import { useCardData } from "../useCardData";
 
 export const GroupedCard = ({
   components,
-  emptyLabel,
+  labels = {},
   iconSrc,
   language,
   pageSize = 3,
@@ -64,7 +64,7 @@ export const GroupedCard = ({
               <ResolvedCardProperty
                 key={`${property.field}-${Boolean(property.isBackwardsLinked)}`}
                 property={property}
-                emptyLabel={emptyLabel}
+                labels={labels}
                 language={language}
                 pageSize={pageSize}
                 recordId={recordId}

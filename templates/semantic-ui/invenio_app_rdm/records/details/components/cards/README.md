@@ -39,7 +39,7 @@ types. The payload contains:
 - `columns`: the cards for `main` and `side_bar`, in configuration
   order, each with its translated config and `renderer`.
 - Shared page values: `recordId`, `language`, `pageSize`, the
-  default `emptyLabel`, normalised `values` for the configured
+  default `labels.empty`, normalised `values` for the configured
   non-linked fields, and the record's raw `customFields`.
 
 Linked values (forward and backwards) are not included. Cards

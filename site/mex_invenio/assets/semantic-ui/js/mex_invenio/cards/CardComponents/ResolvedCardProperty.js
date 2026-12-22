@@ -6,7 +6,7 @@ import { CardProperty, CardValue } from "./CardPrimitives";
 
 export const ResolvedCardProperty = ({
   property,
-  emptyLabel,
+  labels = {},
   language,
   pageSize,
   recordId,
@@ -18,7 +18,7 @@ export const ResolvedCardProperty = ({
     missing,
     preview,
     isBackwardsLinked,
-    emptyLabel: propertyEmptyLabel,
+    labels: propertyLabels = {},
   } = property;
 
   const renderCardContents = () => {
@@ -26,8 +26,8 @@ export const ResolvedCardProperty = ({
       return (
         <CardValue>
           <i className="muted">
-            {/* If the property specifies its own emptyLabel use it, else fallback to main emptyLabel */}
-            {propertyEmptyLabel ?? emptyLabel}
+            {/* Property level empty label or the card/page default */}
+            {propertyLabels.empty ?? labels.empty}
           </i>
         </CardValue>
       )

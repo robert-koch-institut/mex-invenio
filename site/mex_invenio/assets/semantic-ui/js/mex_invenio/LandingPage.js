@@ -10,9 +10,15 @@ import { CardRenderer } from "./cards";
 import { SupportRecordProvider } from "./supportModal";
 
 const CardColumn = ({ cards, shared }) =>
-  cards.map(({ name, ...card }) => (
-    // Card config destructured last to allow override of the shared page props (recordId, language, values...)
-    <CardRenderer key={name} {...shared} {...card} />
+  cards.map(({ name, labels, ...card }) => (
+    <CardRenderer
+      key={name}
+      // Card config overrides the shared page props (recordId, language, values...)
+      {...shared}
+      {...card}
+      // Allow a card to override page default labels
+      labels={{ ...shared.labels, ...labels }}
+    />
   ));
 
 export const LandingPageCards = ({ columns, shared }) => {

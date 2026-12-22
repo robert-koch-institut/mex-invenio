@@ -34,6 +34,11 @@ def smart_translate(context: str, msgid: str) -> str:
     return gettext(msgid)
 
 
+def _labels(config: dict) -> dict[str, str]:
+    """Translate a config's optional labels dict, e.g. {"empty": ...}."""
+    return {key: gettext(msgid) for key, msgid in config.get("labels", {}).items()}
+
+
 def _properties(properties: list[dict], context: str) -> list[dict[str, Any]]:
     """Translated property config."""
     return [
@@ -42,7 +47,7 @@ def _properties(properties: list[dict], context: str) -> list[dict[str, Any]]:
             "label": smart_translate(prop.get("context", context), prop["label"])
             if "label" in prop
             else None,
-            "emptyLabel": gettext(prop["emptyLabel"]) if "emptyLabel" in prop else None,
+            "labels": _labels(prop),
             "isBackwardsLinked": prop.get("is_backwards_linked", False),
         }
         for prop in properties
@@ -60,16 +65,8 @@ def _card(name: str, card: dict, resource_type: str) -> dict[str, Any]:
         "title": smart_translate(resource_type, card["title"])
         if grouped
         else gettext(card["title"]),
+        "labels": _labels(card),
     }
-
-    if "emptyLabel" in card:
-        result["emptyLabel"] = gettext(card["emptyLabel"])
-
-    # Renderer-specific labels, all translated
-    if "labels" in card:
-        result["labels"] = {
-            key: gettext(msgid) for key, msgid in card["labels"].items()
-        }
 
     if grouped:
         result["components"] = [
@@ -122,7 +119,8 @@ def build_landing_page(record: dict, data: dict) -> dict[str, Any]:
         "recordId": record["id"],
         "language": str(current_i18n.language),
         "pageSize": current_app.config.get("VALUES_DISPLAYED_DEFAULT", 3),
-        "emptyLabel": smart_translate(resource_type, "noValueProvided"),
+        # We have a standard "empty" label
+        "labels": {"empty": smart_translate(resource_type, "noValueProvided")},
         # Normalised values for the config's own (non-linked) fields
         "values": {field: data[field] for field in fields if field in data},
         # Raw custom fields, as already served by the record JSON endpoint

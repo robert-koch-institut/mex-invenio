@@ -497,11 +497,15 @@ UI_SETTINGS = {
                 "properties": [
                     {
                         "field": "mex:method",
-                        "emptyLabel": _("methodNotProvided"),
+                        "labels": {
+                            "empty": _("methodNotProvided"),
+                        },
                     },
                     {
                         "field": "mex:methodDescription",
-                        "emptyLabel": _("methodDescriptionNotProvided"),
+                        "labels": {
+                            "empty": _("methodDescriptionNotProvided"),
+                        },
                     },
                 ],
             },
@@ -611,8 +615,10 @@ UI_SETTINGS = {
                 "title": _("Variables"),
                 "icon": "variables.svg",
                 "renderer": "variables",
-                "emptyLabel": _("NoVariablesAssociatedWithThisDataset"),
-                "labels": {"explore": _("exploreVariables")},
+                "labels": {
+                    "explore": _("exploreVariables"),
+                    "empty": _("NoVariablesAssociatedWithThisDataset"),
+                },
                 "properties": [
                     {"field": "mex:usedIn", "is_backwards_linked": True},
                 ],
