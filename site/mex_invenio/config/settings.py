@@ -339,24 +339,51 @@ RDM_SEARCH = {**RDM_SEARCH, "facets": ["restricted_resource_type"]}
 
 ACCESS_COLOR_MAP = {"restricted": "#ecb9bd", "open": "#cde0c1"}
 
+ACCESS_RESTRICTION_COLORS = {
+    "https://mex.rki.de/item/access-restriction-1": ACCESS_COLOR_MAP["open"],
+    "https://mex.rki.de/item/access-restriction-2": ACCESS_COLOR_MAP["restricted"],
+}
+
 UI_SETTINGS = {
     "resource": {
         "label": _("Data Source/Dataset"),
         "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
+        "header": {
+            "tags": [
+                {
+                    "fields": ["mex:resourceTypeGeneral", "mex:resourceTypeSpecific"],
+                    "label": _("Resource type"),
+                },
+                {
+                    "fields": ["mex:accessRestriction"],
+                    "colors": ACCESS_RESTRICTION_COLORS,
+                },
+            ],
+            "title": "mex:title",
+            "alternativeTitle": "mex:alternativeTitle",
+            "description": {
+                "field": "mex:description",
+                "maxLength": 600,
+                "labels": {"empty": _("noDescription")},
+            },
+            "details": [
+                {"field": "mex:language", "label": _("Language")},
+                {"field": "mex:created", "label": _("Created")},
+                {"field": "mex:modified", "label": _("Modified")},
+            ],
+            "identifiers": [
+                {"field": "mex:icd10code", "label": "ICD-10"},
+                {"field": "mex:meshId", "label": "MESH ID"},
+                {"field": "mex:loincId", "label": "LOINC"},
+            ],
+        },
         "special_fields": {
             "RESOURCE_TYPE_SPECIFIC": {"field": "mex:resourceTypeSpecific"},
             "RESOURCE_TYPE_GENERAL": {"field": "mex:resourceTypeGeneral"},
             "CREATED": {"field": "mex:created"},
             "ACCESS_RESTRICTION": {
                 "field": "mex:accessRestriction",
-                "color_map": {
-                    "https://mex.rki.de/item/access-restriction-1": ACCESS_COLOR_MAP[
-                        "open"
-                    ],
-                    "https://mex.rki.de/item/access-restriction-2": ACCESS_COLOR_MAP[
-                        "restricted"
-                    ],
-                },
+                "color_map": ACCESS_RESTRICTION_COLORS,
             },
             "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "DESCRIPTION": {"field": "mex:description"},
@@ -637,6 +664,16 @@ UI_SETTINGS = {
     "activity": {
         "label": _("Project"),
         "landing_page": "invenio_app_rdm/records/landing_pages/activity.html",
+        "header": {
+            "tags": [{"fields": ["mex:activityType"]}],
+            "title": "mex:title",
+            "alternativeTitle": "mex:alternativeTitle",
+            "description": {
+                "field": "mex:abstract",
+                "maxLength": 600,
+                "labels": {"empty": _("noAbstract")},
+            },
+        },
         "special_fields": {
             "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "ACTIVITY_TYPE": {"field": "mex:activityType"},
@@ -748,18 +785,34 @@ UI_SETTINGS = {
     "bibliographicresource": {
         "label": _("Publication"),
         "landing_page": "invenio_app_rdm/records/landing_pages/bibliographicresource.html",
+        "header": {
+            "tags": [
+                {
+                    "fields": ["mex:bibliographicResourceType"],
+                    "label": _("Resource type"),
+                },
+                {
+                    "fields": ["mex:accessRestriction"],
+                    "colors": ACCESS_RESTRICTION_COLORS,
+                },
+            ],
+            "title": "mex:title",
+            "alternativeTitle": "mex:alternativeTitle",
+            "description": {
+                "field": "mex:abstract",
+                "maxLength": 600,
+                "labels": {"empty": _("noAbstract")},
+            },
+            "details": [
+                {"field": "mex:language", "label": _("Language")},
+                {"field": "mex:issued", "label": _("Created")},
+            ],
+        },
         "special_fields": {
             "CREATED": {"field": "mex:created"},
             "ACCESS_RESTRICTION": {
                 "field": "mex:accessRestriction",
-                "color_map": {
-                    "https://mex.rki.de/item/access-restriction-1": ACCESS_COLOR_MAP[
-                        "open"
-                    ],
-                    "https://mex.rki.de/item/access-restriction-2": ACCESS_COLOR_MAP[
-                        "restricted"
-                    ],
-                },
+                "color_map": ACCESS_RESTRICTION_COLORS,
             },
             "ALTERNATIVE_TITLE": {"field": "mex:alternativeTitle"},
             "LANGUAGE": {"field": "mex:language"},

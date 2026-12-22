@@ -1,0 +1,56 @@
+{#
+  React renders the header here once i18n is ready. Until then, a placeholder with
+  roughly the same shape, built from the same header config, so the page doesn't jump.
+  The plain title keeps it in the HTML.
+#}
+{%- set header = landing_page.header %}
+<div id="landing-page-header">
+  <section id="record-tags" class="rel-mt-1">
+    <div class="tags top-tags">
+      <span class="tag resource-type">
+        <img class="ui image icon--text" src="{{ header.typeIconSrc }}" alt="" role="presentation"/>
+        {{ header.typeLabel }}
+      </span>
+      {# One empty tag per configured tag, filled in by React #}
+      {%- for tag in header.tags %}
+        <div class="ui placeholder tag-placeholder" aria-hidden="true"></div>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <section id="record-title-section">
+    <div class="first-line">
+      <h1 id="record-title" class="wrap-overflowing-text">{{ record.metadata.title }}</h1>
+    </div>
+  </section>
+
+  {%- if header.description %}
+    <section style="margin-top: 1rem;">
+      <div class="ui fluid placeholder">
+        <div class="paragraph">
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="line"></div>
+        </div>
+      </div>
+    </section>
+  {%- endif %}
+
+  {%- if header.details %}
+    <section class="detail">
+      <div class="ui fluid placeholder"><div class="line"></div></div>
+    </section>
+  {%- endif %}
+
+  <div class="ui divider"></div>
+
+  {# Same height as the missing values toggle row #}
+  <div class="header-placeholder-toggle"></div>
+
+  {%- if header.identifiers %}
+    <section class="id-tags">
+      <div class="ui fluid placeholder"><div class="line"></div></div>
+    </section>
+  {%- endif %}
+</div>

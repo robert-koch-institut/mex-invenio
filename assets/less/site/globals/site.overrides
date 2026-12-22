@@ -1231,9 +1231,17 @@ aside {
     }
 }
 #landing_page {
-    // React slot for the toggle. Reserves its height so the page doesn't jump on mount
-    #missing-values-toggle {
-        min-height: 3.5rem;
+    .header-placeholder-toggle {
+        height: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    // Shimmer box the size of a tag, until React fills in the real header tags
+    .tags .ui.placeholder.tag-placeholder {
+        width: 6rem;
+        height: 2.1rem;
+        // Semantic adds a top margin between consecutive placeholders
+        margin: 0;
     }
 
     #missing_values_checkbox_wrapper {

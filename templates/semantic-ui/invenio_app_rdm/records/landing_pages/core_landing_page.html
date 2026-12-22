@@ -12,31 +12,7 @@
   <div class="ui relaxed reversed mobile grid mt-5">
     <div class="two column row top-padded">
       <article class="eleven wide computer sixteen wide tablet sixteen wide mobile column main-record-content">
-        {%- block toptags -%}
-        {%- endblock -%}
-
-        {%- block title -%}
-          <section id="record-title-section">
-            <div class="first-line">
-              <h1 id="record-title" class="wrap-overflowing-text">{{ display_values(data[special_field("TITLE")]) }}</h1>
-            </div>
-
-            {% if "ALTERNATIVE_TITLE" in config.UI_SETTINGS[resource_type].special_fields and special_field("ALTERNATIVE_TITLE") in data  %}
-              <h2 id="record-alttitle" class="alttitle wrap-overflowing-text">{{ display_values(data[special_field("ALTERNATIVE_TITLE")]) }}</h2>
-            {% endif %}
-          </section>
-        {%- endblock title -%}
-
-        {%- block description -%}
-        {%- endblock -%}
-
-        {%- block lang_and_date -%}
-        {%- endblock -%}
-
-        <div class="ui divider"></div>
-          <div id="missing-values-toggle"></div>
-          {%- block extids -%}
-          {%- endblock -%}
+        {%- include "invenio_app_rdm/records/details/components/includes/header-placeholder.html" %}
 
         <section id="record-card" class="record-cards">
           <div data-card-column="main">

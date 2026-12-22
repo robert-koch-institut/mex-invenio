@@ -85,6 +85,40 @@ def _card(name: str, card: dict, resource_type: str) -> dict[str, Any]:
     return result
 
 
+def _header(header: dict, settings: dict, resource_type: str) -> dict[str, Any]:
+    """Header config: field names plus translated labels, like cards."""
+    return {
+        "typeLabel": gettext(settings["label"]),
+        "typeIconSrc": url_for("static", filename=f"icons/{resource_type}-record.svg"),
+        "tags": [
+            {**tag, "label": gettext(tag["label"]) if "label" in tag else None}
+            for tag in header.get("tags", [])
+        ],
+        "title": header["title"],
+        "alternativeTitle": header.get("alternativeTitle"),
+        "description": {
+            **header["description"],
+            "labels": _labels(header["description"]),
+        }
+        if "description" in header
+        else None,
+        "details": _properties(header.get("details", []), resource_type),
+        "identifiers": _properties(header.get("identifiers", []), resource_type),
+    }
+
+
+def _header_fields(header: dict) -> set[str]:
+    """Every record field the header shows."""
+    fields = {header["title"], header.get("alternativeTitle")}
+    fields.update(field for tag in header.get("tags", []) for field in tag["fields"])
+    if "description" in header:
+        fields.add(header["description"]["field"])
+    fields.update(prop["field"] for prop in header.get("details", []))
+    fields.update(prop["field"] for prop in header.get("identifiers", []))
+    fields.discard(None)
+    return fields
+
+
 def _value_fields(card: dict, field_types: dict) -> list[str]:
     """Fields a card shows from the record itself.
 
@@ -116,6 +150,9 @@ def build_landing_page(record: dict, data: dict) -> dict[str, Any]:
         for field in _value_fields(card, field_types)
     }
 
+    header = settings.get("header", {"title": "mex:title"})
+    fields |= _header_fields(header)
+
     return {
         "recordId": record["id"],
         "language": str(current_i18n.language),
@@ -129,7 +166,11 @@ def build_landing_page(record: dict, data: dict) -> dict[str, Any]:
             "missingValuesHelp": gettext("missingValuesHelp"),
             "on": gettext("toggleOn"),
             "off": gettext("toggleOff"),
+            # Header labels
+            "showMore": gettext("Show more"),
+            "showLess": gettext("Show less"),
         },
+        "header": _header(header, settings, resource_type),
         # Normalised values for the config's own (non-linked) fields
         "values": {field: data[field] for field in fields if field in data},
         # Raw custom fields, as already served by the record JSON endpoint

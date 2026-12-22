@@ -43,5 +43,9 @@ def test_build_landing_page(base_app):
     assert "mex:contact" not in page["values"]
     assert page["customFields"] == record["custom_fields"]
 
+    assert page["header"]["typeLabel"]
+    assert page["header"]["title"] == "mex:title"
+    assert "mex:title" in page["values"]
+
     # Serialisable for the data attribute
     json.dumps(page)

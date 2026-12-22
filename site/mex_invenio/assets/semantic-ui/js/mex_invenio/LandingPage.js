@@ -8,7 +8,7 @@ import { queryClient } from "./api";
 import I18nWrapper from "./I18nWrapper";
 import { CardRenderer } from "./cards";
 import { SupportRecordProvider } from "./supportModal";
-import { MissingValuesToggle } from "./MissingValuesToggle";
+import { LandingHeader } from "./LandingHeader";
 
 const CardColumn = ({ cards, shared }) =>
   cards.map(({ name, labels, ...card }) => (
@@ -44,7 +44,23 @@ export const LandingPageCards = ({ columns, shared }) => {
   ));
 };
 
-export const LandingPage = ({ columns, shared }) => {
+// Header portalled into its Jinja slot, replacing the title placeholder once i18n is ready.
+// Temporary until React owns the page layout.
+const LandingPageHeader = ({ header, shared }) => {
+  const [element] = useState(() => {
+    const slot = document.getElementById("landing-page-header");
+    slot.innerHTML = "";
+    return slot;
+  });
+
+  return ReactDOM.createPortal(<LandingHeader header={header} {...shared} />, element);
+};
+
+export const LandingPage = ({
+  columns,
+  header,
+  shared
+}) => {
 
   // Temporary slot until React owns the main column
   const toggleSlot = document.getElementById("missing-values-toggle");
@@ -53,10 +69,7 @@ export const LandingPage = ({ columns, shared }) => {
     <QueryClientProvider client={queryClient}>
       <I18nWrapper>
         <SupportRecordProvider>
-          {toggleSlot && ReactDOM.createPortal(
-            <MissingValuesToggle labels={shared.labels} />,
-            toggleSlot
-          )}
+          <LandingPageHeader header={header} shared={shared} />
           <LandingPageCards columns={columns} shared={shared} />
         </SupportRecordProvider>
       </I18nWrapper>
@@ -67,6 +80,13 @@ export const LandingPage = ({ columns, shared }) => {
 const root = document.getElementById("landing-page-root");
 
 if (root) {
-  const { columns, ...shared } = JSON.parse(root.dataset.landingPage);
-  ReactDOM.render(<LandingPage columns={columns} shared={shared} />, root);
+  const { columns, header, ...shared } = JSON.parse(root.dataset.landingPage);
+  ReactDOM.render(
+    <LandingPage
+      columns={columns}
+      header={header}
+      shared={shared}
+    />,
+    root
+  );
 }
