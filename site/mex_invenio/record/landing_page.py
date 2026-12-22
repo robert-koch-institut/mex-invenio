@@ -14,8 +14,7 @@ from invenio_i18n.proxies import current_i18n
 COLUMNS = ("main", "side_bar")
 
 
-# Port of the smart_translate macro from mex_detail.
-# Centralising in python and performing where possible BEFORE frontend.
+# Contextual translation for mex-model labels (formerly a Jinja macro in mex_detail.html).
 def smart_translate(context: str, msgid: str) -> str:
     """Contextually translate labels."""
     if ".singular" in msgid:

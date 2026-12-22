@@ -347,7 +347,8 @@ ACCESS_RESTRICTION_COLORS = {
 UI_SETTINGS = {
     "resource": {
         "label": _("Data Source/Dataset"),
-        "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
+        # Core entity: has its own landing page, links to it show the type icon
+        "landing_page": True,
         "header": {
             "tags": [
                 {
@@ -663,7 +664,8 @@ UI_SETTINGS = {
     },
     "activity": {
         "label": _("Project"),
-        "landing_page": "invenio_app_rdm/records/landing_pages/activity.html",
+        # Core entity: has its own landing page, links to it show the type icon
+        "landing_page": True,
         "header": {
             "tags": [{"fields": ["mex:activityType"]}],
             "title": "mex:title",
@@ -784,7 +786,8 @@ UI_SETTINGS = {
     },
     "bibliographicresource": {
         "label": _("Publication"),
-        "landing_page": "invenio_app_rdm/records/landing_pages/bibliographicresource.html",
+        # Core entity: has its own landing page, links to it show the type icon
+        "landing_page": True,
         "header": {
             "tags": [
                 {
