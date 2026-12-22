@@ -6,7 +6,23 @@ import {
   backwardsLinkedRecordsQuery,
 } from "../api";
 
+// Where a property's values come from
+const getItems = (property, { preview, customFields, forwardValues }) => {
+  if (property.isBackwardsLinked) {
+    return preview?.data?.items ?? [];
+  }
+
+  if (property.display === "tags") {
+    // Tags show raw values, one per tag (normalising groups them into one entry)
+    return customFields[property.field] ?? [];
+  }
+
+  return forwardValues[property.field] ?? [];
+};
+
+
 export const useCardData = ({
+  customFields = {},
   recordId,
   properties,
   values = {},
@@ -49,10 +65,13 @@ export const useCardData = ({
 
   const resolveProperty = property => {
     const preview = previews.get(property);
-
-    const items = property.isBackwardsLinked
-      ? preview?.data?.items ?? []
-      : forwardValues[property.field] ?? [];
+    const items = getItems(
+      property,
+      {
+        preview,
+        customFields,
+        forwardValues
+      });
 
     return {
       ...property,

@@ -116,6 +116,8 @@ the application still depend on it.
 The default renderer displays a configured list of metadata
 properties, including both forward and backwards relationships.
 
+Properties can set display: "tags" to show their raw values as tags.
+
 ### GroupedCard
 
 Displays multiple sections of properties within a single card.
@@ -135,7 +137,6 @@ The currently implemented custom renderers are:
 |---------------|---------------------------------------------------------------|
 | VariablesCard | Related variables and navigation to the variable search page. |
 | ContactCard   | Contact details, email interactions and the contact reminder. |
-| KeywordsCard  | Specialised presentation of themes and keywords.              |
 | CoverageCard  | Derived age range presentation, composed with GenericCard.    |
 
 Where possible, custom renderers should compose or reuse
@@ -213,7 +214,6 @@ The current approach provides a foundation for further changes:
   client-side record rendering.
 - Lay out the cards in React from `columns`, removing the per-card
   slots, then move the page header into React.
-- Generalise keywords as a property-level `display: "tags"` option.
 - Allow the institution's entry point to inject its custom renderers
   into `CardRenderer`.
 - Optionally fetch record values from an API in parallel instead of

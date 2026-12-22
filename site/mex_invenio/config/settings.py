@@ -391,12 +391,21 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Theme & Keywords"),
                 "icon": "theme.svg",
-                "renderer": "keywords",
                 "properties": [
-                    # overwritten in the template
-                    {"field": "mex:theme"},
-                    {"field": "mex:healthCategory"},
-                    {"field": "mex:keyword"},
+                    {
+                        "field": "mex:theme",
+                        "label": _("theme.singular"),
+                        "labels": {"empty": _("noTheme")},
+                    },
+                    {
+                        "field": "mex:healthCategory",
+                        "label": _("healthCategory.singular"),
+                    },
+                    {
+                        "field": "mex:keyword",
+                        "display": "tags",
+                        "labels": {"empty": _("noKeywords")},
+                    },
                 ],
             },
             "coverage": {
@@ -774,9 +783,12 @@ UI_SETTINGS = {
             "keywords": {
                 "title": _("Keywords"),
                 "icon": "theme.svg",
-                "renderer": "keywords",
                 "properties": [
-                    {"field": "mex:keyword"},
+                    {
+                        "field": "mex:keyword",
+                        "display": "tags",
+                        "labels": {"empty": _("noKeywords")},
+                    },
                 ],
             },
             "titleProper": {

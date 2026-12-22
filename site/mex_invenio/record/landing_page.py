@@ -48,6 +48,7 @@ def _properties(properties: list[dict], context: str) -> list[dict[str, Any]]:
             if "label" in prop
             else None,
             "labels": _labels(prop),
+            "display": prop.get("display"),
             "isBackwardsLinked": prop.get("is_backwards_linked", False),
         }
         for prop in properties

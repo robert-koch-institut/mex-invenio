@@ -26,7 +26,8 @@ def test_build_landing_page(base_app):
     assert [c["name"] for c in columns["side_bar"]] == list(settings["side_bar"])
 
     by_name = {c["name"]: c for c in columns["main"] + columns["side_bar"]}
-    assert by_name["keywords"]["renderer"] == "keywords"
+    assert by_name["keywords"]["renderer"] == "generic"
+    assert by_name["keywords"]["properties"][1]["display"] == "tags"
     assert by_name["coverage"]["renderer"] == "coverage"
     assert by_name["legal"]["renderer"] == "generic"
     assert by_name["relatedResources"]["renderer"] == "grouped"

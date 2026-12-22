@@ -1,6 +1,7 @@
 import React from "react";
 
 import { DisplayValues } from "./DisplayValue";
+import { TagValues } from "./TagValues";
 import { BackwardsDisplayValues } from "./BackwardsDisplayValues";
 import { CardProperty, CardValue } from "./CardPrimitives";
 
@@ -42,6 +43,14 @@ export const ResolvedCardProperty = ({
           preview={preview}
           recordId={recordId}
         />
+      )
+    }
+
+    if (property.display === "tags") {
+      return (
+        <CardValue>
+          <TagValues values={items} maxVisible={property.pageSize ?? pageSize} />
+        </CardValue>
       )
     }
 

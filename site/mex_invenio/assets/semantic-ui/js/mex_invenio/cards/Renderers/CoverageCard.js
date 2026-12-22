@@ -45,6 +45,7 @@ export const CoverageCard = ({
   return (
     <GenericCard
       {...props}
+      customFields={customFields}
       properties={coverageProperties}
       values={coverageValues}
     />

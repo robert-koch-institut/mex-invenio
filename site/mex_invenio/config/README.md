@@ -253,6 +253,7 @@ display options.
 | `field`    | Yes      | str            | Metadata field (e.g. `mex:creator`). Custom renderers may also support derived display properties. |
 | `label`    | No       | str            | Display label. If omitted, values are displayed without a label.                                   |
 | `context`  | No       | str            | Translation context for the property label. Defaults to the current entity type.                   |
+| `display`  | No       | str            | How values are shown. `"tags"` renders the raw values as tags (e.g. keywords). Defaults to a list. |
 | `labels`   | No       | dict[str, str] | Translated labels for the property. `empty` overrides the card's "no value" message.               || `is_backwards_linked` | No | bool | Indicates that the property represents the inverse of the specified relationship. Defaults to `False`. |
 | `prefixes` | No       | list[str]      | Recognised URI prefixes used when normalising external link values.                                |
 
