@@ -103,10 +103,21 @@ code {
     height: 1.4rem;
 }
 
+// Card width is currently not config controlled. Cards default to half width, but flex-grow makes a card
+// that ends up alone on a row stretch to full width. GroupedCard forces `.long` which stretches by default instead.
+// TODO Make width explicit: an optional "span" per card in UI_SETTINGS (e.g. 1 or "full"),
+//  passed through the landing page config and applied as a class by CardContainer
+//  (e.g. card--full). Then use flex: 0 1 <column width> here so lone cards keep their
+//  width, and drop the hardcoded `long` from GroupedCard.
+//  If the column count becomes configurable (e.g. a per-column maxColumns), set a CSS variable on the column slot
+// and change column width from that. Keep responsiveness in CSS, media queries can cap the maximum count (e.g. 1 on mobile).
 .card {
     flex: 1 1 calc(50% - 0.7rem);
     padding: 1rem 0.5rem 0.5rem 0.5rem;
     box-sizing: border-box;
+
+    // Lets the card's contents respond to the card's own width (see @container below)
+    container-type: inline-size;
 
     &:not(.card--only-layout) {
         background-color: @whiteBackground;
@@ -181,7 +192,9 @@ code {
 
         .card-props-p {
             display: grid;
-            grid-template-columns: 30% 1fr;
+            // Label column is 30%, but grows to fit its longest word rather than
+            // overflowing, so labels are never cut off. Replaces updateCardStyles.
+            grid-template-columns: minmax(min-content, 30%) 1fr;
             gap: 1rem;
             align-items: flex-start;
 
@@ -193,6 +206,9 @@ code {
                 font-weight: 600;
                 margin-top: 0;
                 margin-bottom: 0;
+                // Break long compound words (e.g. German) at proper hyphenation points
+                // RELIES on <html lang="de"> etc
+                hyphens: auto;
             }
 
             &.vertical, &.forced-vertical {
@@ -224,6 +240,15 @@ code {
                     word-break: break-word;
                 }
             }
+        }
+    }
+
+    // Narrow cards stack label above value, like the old JS "vertical" class.
+    // Same selector depth as the rule above so it wins on source order.
+    @container (max-width: 22rem) {
+        .card-props .card-props-p {
+            grid-template-columns: 100%;
+            gap: 0;
         }
     }
 
@@ -329,14 +354,15 @@ code {
     flex-wrap: wrap;
     gap: 1.4rem;
 
-    // TODO Temporary: React card mount points should not affect layout.
-    > [data-mex-card] {
+    // TODO Temporary: column slots for React cards should not affect layout.
+    > [data-card-column] {
         display: contents;
     }
 
     &.vertical, &.forced-vertical {
         .card {
             flex: 0 0 100%;
+            width: 100%;
         }
     }
 }
@@ -463,17 +489,13 @@ aside {
     gap: 1rem;
     height: max-content;
 
-    .card {
-        flex: 0 0 100%;
+      .card {
+        flex: 0 0 auto;
         height: max-content;
     }
 }
 
 #missing_values_checkbox_wrapper {
-    #details-trigger {
-        display: flex;
-        align-items: center;
-    }
 
     /* Whole clickable area */
     .toggle {
@@ -1209,37 +1231,44 @@ aside {
     }
 }
 #landing_page {
-    #missing_values_checkbox_wrapper {
-        --details-padding: 0px;
+    .header-placeholder-toggle {
+        height: 2rem;
+        margin-bottom: 1.5rem;
+    }
 
+    // Shimmer box the size of a tag, until React fills in the real header tags
+    .tags .ui.placeholder.tag-placeholder {
+        width: 6rem;
+        height: 2.1rem;
+        // Semantic adds a top margin between consecutive placeholders
+        margin: 0;
+    }
+
+    #missing_values_checkbox_wrapper {
         display: flex;
+        flex-wrap: wrap;
         gap: 1rem;
         align-items: center;
-        position: relative;
         margin-bottom: 1.5rem;
 
-        &.details-open {
-            padding-bottom: var(--details-padding);
-        }
-
-        details {
+        .help-trigger {
+            background: none;
+            border: none;
+            padding: 0;
             cursor: pointer;
+            font: inherit;
 
-            p {
-                cursor: auto;
-                position: absolute;
-                top: 2.5rem;
-                right: 0;
-                left: 0;
-
-                margin: 0;
-                padding: 0 15px;
-                border-left: 1px solid #404565;
-            }
-
-            &[open] summary {
+            &[aria-expanded="true"] {
                 font-weight: bold;
             }
+        }
+
+        // Its own full-width row under the toggle and trigger. Wrapping does the layout, no JS
+        .help {
+            flex-basis: 100%;
+            margin: 0;
+            padding: 0 15px;
+            border-left: 1px solid #404565;
         }
 
         .checkbox.checkbox--missing-value {

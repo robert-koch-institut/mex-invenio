@@ -6,8 +6,6 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import deTranslations from "./locales/de/translations.json";
 import enTranslations from "./locales/en/translations.json"
 
-console.log("INIT FILE LOADED");
-
 const resources = {
   de: { mextranslations: deTranslations },
   en: { mextranslations: enTranslations },

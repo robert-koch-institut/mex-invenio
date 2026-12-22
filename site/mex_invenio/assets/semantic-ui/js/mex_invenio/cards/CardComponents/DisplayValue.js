@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Button } from 'semantic-ui-react';
+
+import { useSupportModal } from "../../supportModal";
 
 import { getDisplayTitle } from "../displayUtils";
 import { ToggleLessAllButton } from "./ToggleLessAllButton";
@@ -47,13 +49,7 @@ const DisplayValues = ({
 };
 
 const DisplayValue = ({ v, language = "en" }) => {
-  const supportRecordHandler = (mex_id, combined_title) => {
-    window.dispatchEvent(
-      new CustomEvent("supportRecord:update", {
-        detail: { mex_id, combined_title }
-      })
-    );
-  };
+  const { openModal } = useSupportModal();
 
   // This used to hardcode to en anyway... we can probably make sure these change
   const combinedTitle = getDisplayTitle(v.display_data, language);
@@ -112,7 +108,7 @@ const DisplayValue = ({ v, language = "en" }) => {
         aria-label={`Open modal with record ${combinedTitle}`}
         className="link-like"
         data-record-id={v.url}
-        onClick={() => supportRecordHandler(v.url, combinedTitle)}
+        onClick={() => openModal(v.url, combinedTitle)}
       >
         {combinedTitle}
       </Button>

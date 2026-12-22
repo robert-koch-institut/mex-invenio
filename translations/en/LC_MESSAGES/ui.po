@@ -643,3 +643,9 @@ msgstr "Imprint"
 
 msgid "contactCcReminder"
 msgstr "If you wish to get in touch, please make sure to copy (CC) <email/>"
+
+msgid "toggleOn"
+msgstr "ON"
+
+msgid "toggleOff"
+msgstr "OFF"

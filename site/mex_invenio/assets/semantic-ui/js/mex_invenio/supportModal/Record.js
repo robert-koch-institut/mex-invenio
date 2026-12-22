@@ -1,5 +1,5 @@
 import React from "react";
-import { CardProperties, CardProperty, DisplayValues } from "./cards";
+import { CardProperties, CardProperty, DisplayValues } from "../cards";
 
 const EXCLUDED_FIELDS = ["backwards_linked", "mex:identifier"];
 

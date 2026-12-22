@@ -154,17 +154,9 @@ export const Record = ({ mexId, title }) => {
 };
 ```
 
-## Using translations in Jinja2 templates
+## Contextual translations (smart_translate)
 
-Macros are available from `templates/semantic-ui/invenio_app_rdm/records/macros/mex_detail.html`, a macro called
-`smart_translate` can be used to translate strings in Jinja2 templates. It takes two arguments: `context` and `msgid`.
-The context is always the resource type (.e.g. 'resource', 'activity', 'person').
-
-```html
-{% from "semantic-ui/invenio_app_rdm/records/macros/mex_detail.html" import smart_translate %}
-
-<h1>{{ smart_translate('resource', 'publisher.singular') }}</h1>
-```
-
-Smart_translate needs to be used for all translations coming from the mex-model,
-as these translations are context-dependent.
+mex-model labels are context dependent, so they are translated with
+`smart_translate(context, msgid)` in `record/landing_page.py`, where the context
+is the resource type (e.g. "resource", "activity", "person"). The landing page
+config is translated this way before it reaches the frontend.

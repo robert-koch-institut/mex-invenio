@@ -10,14 +10,17 @@ import { ContactReminder } from "./ContactReminder";
 import { ContactValue } from "./ContactValue";
 
 export const ContactCard = ({
-  emptyLabel,
-  field,
+  labels = {},
   iconSrc,
   language,
   pageSize = 3,
+  properties,
   recordId,
   title,
 }) => {
+  // Contact cards show a single linked field from UI_SETTINGS
+  const field = properties[0].field;
+
   const {
     data,
     isInitialLoading: loading,
@@ -51,7 +54,7 @@ export const ContactCard = ({
           />
         ) : (
           <CardValue>
-            <i className="muted">{emptyLabel}</i>
+            <i className="muted">{labels.empty}</i>
           </CardValue>
         )}
       </CardProperty>

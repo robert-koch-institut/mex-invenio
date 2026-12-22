@@ -3,13 +3,15 @@ import { useTranslation } from "react-i18next";
 import { GenericCard } from "./GenericCard";
 
 export const CoverageCard = ({
-  minTypicalAge,
-  maxTypicalAge,
+  customFields = {},
   properties,
   values,
   ...props
 }) => {
   const { t } = useTranslation();
+
+  const minTypicalAge = customFields["mex:minTypicalAge"];
+  const maxTypicalAge = customFields["mex:maxTypicalAge"];
 
   const hasMinAge = minTypicalAge != null;
   const hasMaxAge = maxTypicalAge != null;
@@ -43,6 +45,7 @@ export const CoverageCard = ({
   return (
     <GenericCard
       {...props}
+      customFields={customFields}
       properties={coverageProperties}
       values={coverageValues}
     />

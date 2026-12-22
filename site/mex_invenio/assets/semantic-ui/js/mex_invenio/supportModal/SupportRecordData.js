@@ -1,21 +1,20 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Modal, Button } from 'semantic-ui-react';
 
-import { useRecord, useForwardLinkedRecords } from './api';
-import { useSmartTranslation } from './useSmartTranslation';
+import { useRecord, useForwardLinkedRecords } from '../api';
+import { useSmartTranslation } from '../useSmartTranslation';
 import { Record } from './Record';
+import { useSupportModal } from "./useSupportModal";
 
 // This id doesn't need to change on every render
 const TITLE_ID = "support-record-title";
 
 // Responsible for fetching and transforming data, then rendering the modal WITH supporting features like header
-export const SupportRecordData = ({
-  mexId,
-  title,
-  closeModalFn,
-  goBackFn,
-  previousTitle
-}) => {
+export const SupportRecordData = () => {
+  const { current, previous, closeModal, goBack } = useSupportModal();
+  const { mexId, title } = current;
+  const previousTitle = previous?.title;
+
   const titleRef = useRef(null);
   const focusTitle = () => titleRef.current?.focus();
   useEffect(() => {
@@ -60,7 +59,7 @@ export const SupportRecordData = ({
       closeOnDimmerClick={true}
       closeOnEscape={true}
       id={`${mexId}-record`}
-      onClose={closeModalFn}
+      onClose={closeModal}
       onMount={focusTitle}
       open={true}
       role="dialog"
@@ -71,7 +70,7 @@ export const SupportRecordData = ({
           aria-label="Close record"
           className="ui icon button button--close"
           icon
-          onClick={closeModalFn}
+          onClick={closeModal}
         >
           <i className="close icon icon" />
         </Button>
@@ -80,7 +79,7 @@ export const SupportRecordData = ({
           <Button
             type="button"
             className="link-like back ui button"
-            onClick={goBackFn}
+            onClick={goBack}
             aria-label={`Back to ${previousTitle}`}
           >
             <span aria-hidden="true">←</span> Back to: {previousTitle}

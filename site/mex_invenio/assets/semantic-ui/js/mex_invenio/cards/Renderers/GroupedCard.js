@@ -12,8 +12,9 @@ import { useCardData } from "../useCardData";
 
 export const GroupedCard = ({
   components,
-  emptyLabel,
+  customFields = {},
   iconSrc,
+  labels = {},
   language,
   pageSize = 3,
   recordId,
@@ -25,10 +26,12 @@ export const GroupedCard = ({
     loading,
     error,
   } = useCardData({
-    recordId,
-    properties: components.flatMap(component => component.properties),
-    values,
+    customFields,
     pageSize,
+    properties: components.flatMap(component => component.properties),
+    recordId,
+    values,
+
   });
 
   const sections = components.map(component => {
@@ -63,10 +66,10 @@ export const GroupedCard = ({
             {section.properties.map(property => (
               <ResolvedCardProperty
                 key={`${property.field}-${Boolean(property.isBackwardsLinked)}`}
-                property={property}
-                emptyLabel={emptyLabel}
+                labels={labels}
                 language={language}
                 pageSize={pageSize}
+                property={property}
                 recordId={recordId}
               />
             ))}
