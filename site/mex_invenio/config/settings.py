@@ -10,6 +10,8 @@ import os
 
 # Standard library imports
 from datetime import datetime
+from copy import deepcopy
+
 
 # Third-party imports
 import invenio_rdm_records.services.config as rdm_config
@@ -339,7 +341,7 @@ RDM_SEARCH = {**RDM_SEARCH, "facets": ["restricted_resource_type"]}
 
 ACCESS_COLOR_MAP = {"restricted": "#ecb9bd", "open": "#cde0c1"}
 
-UI_SETTINGS = {
+UI_SETTINGS_raw = {
         "resourceseries": {
             "label": _("Datasets Series"),
             "landing_page": "invenio_app_rdm/records/landing_pages/resource.html",
@@ -349,6 +351,19 @@ UI_SETTINGS = {
                 "TITLE": {"field": "mex:title"},
             },
             "main": {
+                # "order": [
+                #     "creators",
+                #     "keywords",
+                #     "coverage",
+                #     "legal",
+                #     "processing",
+                #     "quality",
+                #     "methodology",
+                #     "publication",
+                #     "generatedBy",
+                #     "relatedResources",
+                #     "datasetSeries",
+                # ],
                 "keywords": {
                     "title": _("Theme & Keywords"),
                     "icon": "theme.svg",
@@ -400,6 +415,12 @@ UI_SETTINGS = {
                 },
             },
             "side_bar": {
+                # "order": [
+                #     "contact",
+                #     "access",
+                #     "files",
+                #     "variables",
+                # ],
                 "contact": {
                     "title": _("Contact"),
                     "template": "contact.html",
@@ -439,6 +460,19 @@ UI_SETTINGS = {
                 "ICD10": {"field": "mex:icd10code"},
             },
             "main": {
+                # "order": [
+                #     "creators",
+                #     "keywords",
+                #     "coverage",
+                #     "legal",
+                #     "processing",
+                #     "quality",
+                #     "methodology",
+                #     "publication",
+                #     "generatedBy",
+                #     "relatedResources",
+                #     "datasetSeries",
+                # ],
                 "creators": {
                     "title": _("Creators & Contributors"),
                     "icon": "creators.svg",
@@ -637,6 +671,12 @@ UI_SETTINGS = {
                 },
             },
             "side_bar": {
+                # "order": [
+                #     "contact",
+                #     "access",
+                #     "files",
+                #     "variables",
+                # ],
                 "access": {
                     "title": _("Access & Usage Rights"),
                     "icon": "access.svg",
@@ -960,6 +1000,30 @@ UI_SETTINGS = {
         ],
     },
 }
+
+def build_ui_settings(raw):
+    settings = {}
+
+    for name, config in raw.items():
+        child = config.copy()
+        parent = raw[child.pop("extends")] if "extends" in child else {}
+
+        for section in ("main", "side_bar", "special_fields"):
+            if section in child and section in parent:
+                entries = child[section].copy()
+                for key, value in parent[section].items():
+                    entries.setdefault(key, value)
+                child[section] = entries
+
+        settings[name] = deepcopy({**parent, **child})
+
+    return settings
+
+
+UI_SETTINGS = build_ui_settings(UI_SETTINGS_raw)
+from pprint import pprint
+
+pprint(UI_SETTINGS)
 
 APP_RDM_DETAIL_SIDE_BAR_TEMPLATES = [
     "invenio_app_rdm/records/details/side_bar/metrics.html",

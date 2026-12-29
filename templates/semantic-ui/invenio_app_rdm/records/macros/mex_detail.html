@@ -1,5 +1,8 @@
 {%- macro special_field(field_name) -%}
-    {{config.UI_SETTINGS[resource_type].special_fields[field_name].field}}
+    {%- set fields = config.UI_SETTINGS[resource_type].get("special_fields", {}) -%}
+    {%- if field_name in fields -%}
+        {{ fields[field_name].field }}
+    {%- endif -%}
 {%- endmacro -%}
 
 {% macro smart_translate(context, msgid) %}
