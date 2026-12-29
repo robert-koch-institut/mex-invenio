@@ -723,3 +723,17 @@ msgstr "Teil von"
 
 msgid "includes"
 msgstr "Enthält"
+
+msgid "inSeries.singular"
+msgid_plural "inSeries.plural"
+msgstr[0] "Datensatzkollektion"
+msgstr[1] "Datensatzkollektionen"
+
+msgid "inSeriesFirstResource.singular"
+msgstr "Erster Datensatz"
+
+msgid "inSeriesLastResource.singular"
+msgstr "Letzter Datensatz"
+
+msgid "Datasets in this series"
+msgstr "Datensätze in dieser Reihe"

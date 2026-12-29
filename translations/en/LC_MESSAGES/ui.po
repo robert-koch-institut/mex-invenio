@@ -620,3 +620,15 @@ msgstr "Size"
 #: site/mex_invenio/templates/semantic-ui/mex_invenio/downloads.html:30
 msgid "downloadableFilesEmpty"
 msgstr "No downloadable files are currently available."
+
+msgid "inSeries.singular"
+msgstr "Dataset series"
+
+msgid "inSeriesFirstResource.singular"
+msgstr "First dataset"
+
+msgid "inSeriesLastResource.singular"
+msgstr "Last dataset"
+
+msgid "Datasets in this series"
+msgstr "Datasets in this series"

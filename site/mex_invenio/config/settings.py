@@ -351,19 +351,14 @@ UI_SETTINGS_raw = {
                 "TITLE": {"field": "mex:title"},
             },
             "main": {
-                # "order": [
-                #     "creators",
-                #     "keywords",
-                #     "coverage",
-                #     "legal",
-                #     "processing",
-                #     "quality",
-                #     "methodology",
-                #     "publication",
-                #     "generatedBy",
-                #     "relatedResources",
-                #     "datasetSeries",
-                # ],
+                "order": [
+                    "keywords",
+                    "coverage",
+                    "legal",
+                    "processing",
+                    "publication",
+                    "datasetSeries"
+                ],
                 "keywords": {
                     "title": _("Theme & Keywords"),
                     "icon": "theme.svg",
@@ -413,14 +408,32 @@ UI_SETTINGS_raw = {
                         },
                     ],
                 },
+                "datasetSeries": {
+                    "title": _("Datasets in this series"),
+                    "icon": "resource.svg",
+                    "properties": [
+                        {
+                            "field": "mex:inSeriesFirstResource",
+                            "label": _("inSeriesFirstResource.singular"),
+                            "is_backwards_linked": True
+                        },
+                        {
+                            "field": "mex:inSeriesLastResource",
+                            "label": _("inSeriesLastResource.singular"),
+                            "is_backwards_linked": True
+                        },
+                        {
+                            "field": "mex:inSeries",
+                            "label": _("includes"),
+                            "is_backwards_linked": True
+                        },
+                    ],
+                },
             },
             "side_bar": {
-                # "order": [
-                #     "contact",
-                #     "access",
-                #     "files",
-                #     "variables",
-                # ],
+                "order": [
+                    "contact",
+                ],
                 "contact": {
                     "title": _("Contact"),
                     "template": "contact.html",
@@ -460,19 +473,19 @@ UI_SETTINGS_raw = {
                 "ICD10": {"field": "mex:icd10code"},
             },
             "main": {
-                # "order": [
-                #     "creators",
-                #     "keywords",
-                #     "coverage",
-                #     "legal",
-                #     "processing",
-                #     "quality",
-                #     "methodology",
-                #     "publication",
-                #     "generatedBy",
-                #     "relatedResources",
-                #     "datasetSeries",
-                # ],
+                "order": [
+                    "creators",
+                    "keywords",
+                    "coverage",
+                    "legal",
+                    "processing",
+                    "quality",
+                    "methodology",
+                    "publication",
+                    "generatedBy",
+                    "relatedResources",
+                    "datasetSeries",
+                ],
                 "creators": {
                     "title": _("Creators & Contributors"),
                     "icon": "creators.svg",
@@ -656,7 +669,7 @@ UI_SETTINGS_raw = {
                 },
                 "datasetSeries": {
                     "title": _("Dataset Series"),
-                    "icon": "relatedResources.svg",
+                    "icon": "resource.svg",
                     "properties": [
                         {"field": "mex:inSeries", "label": _("inSeries.singular")},
                         {
@@ -671,12 +684,12 @@ UI_SETTINGS_raw = {
                 },
             },
             "side_bar": {
-                # "order": [
-                #     "contact",
-                #     "access",
-                #     "files",
-                #     "variables",
-                # ],
+                "order": [
+                    "contact",
+                    "access",
+                    "files",
+                    "variables",
+                ],
                 "access": {
                     "title": _("Access & Usage Rights"),
                     "icon": "access.svg",
@@ -1021,9 +1034,6 @@ def build_ui_settings(raw):
 
 
 UI_SETTINGS = build_ui_settings(UI_SETTINGS_raw)
-from pprint import pprint
-
-pprint(UI_SETTINGS)
 
 APP_RDM_DETAIL_SIDE_BAR_TEMPLATES = [
     "invenio_app_rdm/records/details/side_bar/metrics.html",

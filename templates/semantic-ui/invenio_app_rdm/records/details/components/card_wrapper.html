@@ -1,4 +1,9 @@
-{% for card_name in config.UI_SETTINGS[resource_type][column] %}
+{% if "order" in config.UI_SETTINGS[resource_type][column] %}
+    {% set cards = config.UI_SETTINGS[resource_type][column].order %}
+{% else %}
+    {% set cards = config.UI_SETTINGS[resource_type][column] %}
+{% endif %}
+{% for card_name in cards %}
     {% set card = config.UI_SETTINGS[resource_type][column][card_name] %}
     {% if card.template %}
         {%- include "invenio_app_rdm/records/details/components/cards/" ~ card.template with context -%}
